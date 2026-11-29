@@ -1,4 +1,12 @@
 {
+  nixosModule = {
+    xdg.mime.defaultApplications = {
+      "text/html" = "librewolf.desktop";
+      "x-scheme-handler/http" = "librewolf.desktop";
+      "x-scheme-handler/https" = "librewolf.desktop";
+    };
+  };
+
   homeModule =
     { pkgs, lib, ... }:
     let
@@ -77,7 +85,7 @@
 
         cat > "$APP/Contents/MacOS/launcher" <<EOF
         #!/bin/bash
-        exec "${pkgs.librewolf}/Applications/LibreWolf.app/Contents/MacOS/librewolf" -P work --no-remote "\$@"
+        exec "${pkgs.librewolf}/Applications/LibreWolf.app/Contents/MacOS/librewolf" -P work "\$@"
         EOF
         chmod +x "$APP/Contents/MacOS/launcher"
 
@@ -90,7 +98,7 @@
         name = "librewolf-work";
         desktopName = "Librewolf Work";
         genericName = "Web Browser (Work)";
-        exec = "${pkgs.librewolf}/bin/librewolf -P work --no-remote %U";
+        exec = "${pkgs.librewolf}/bin/librewolf -P work %U";
         icon = "librewolf";
         categories = [
           "Network"
