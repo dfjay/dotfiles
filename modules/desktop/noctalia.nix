@@ -65,6 +65,19 @@
             screenshot.directory = screenshots;
             window_switcher.mru = true;
           };
+          idle.behavior = {
+            lock = {
+              action = "lock";
+              enabled = true;
+              timeout = 1800;
+            };
+            screen-off = {
+              action = "screen_off";
+              enabled = true;
+              timeout = 1830;
+              locked_timeout = 60;
+            };
+          };
         };
       };
 

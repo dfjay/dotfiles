@@ -68,11 +68,6 @@
 
       services.hyprpolkitagent.enable = true;
 
-      services.hypridle = {
-        enable = true;
-        settings.general.before_sleep_cmd = "${pkgs.systemd}/bin/loginctl lock-session";
-      };
-
       services.gpg-agent.pinentry.package = pkgs.pinentry-qt;
     };
 }
