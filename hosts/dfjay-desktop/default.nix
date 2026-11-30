@@ -71,6 +71,7 @@
       systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
 
       services.printing.enable = true;
+      services.ntpd-rs.enable = true;
       services.speechd.enable = false;
 
       networking = {
