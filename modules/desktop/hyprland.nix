@@ -1,11 +1,12 @@
 {
   nixosModule =
-    { ... }:
+    { pkgs, ... }:
 
     {
       programs.hyprland.enable = true;
 
-      services.gnome.gnome-keyring.enable = true;
+      services.oo7.enable = true;
+      services.dbus.packages = [ pkgs.gcr_3 ];
 
       # Terminal=true entries (yazi as the folder handler) need it to start.
       xdg.terminal-exec = {

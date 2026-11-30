@@ -62,7 +62,7 @@
               login.enable = false;
             });
             startSession = true;
-            enableGnomeKeyring = true;
+            oo7.enable = true;
           };
         };
       };
