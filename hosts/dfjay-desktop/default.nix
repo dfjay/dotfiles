@@ -50,6 +50,8 @@
         sudo-rs.enable = true;
         polkit.enable = true;
 
+        pam.sshAgentAuth.enable = true;
+
         pam.services = {
           sudo.u2f.enable = true;
           sudo-i.u2f.enable = true;
