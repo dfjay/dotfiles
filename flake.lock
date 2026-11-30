@@ -707,11 +707,11 @@
     "spectrum": {
       "flake": false,
       "locked": {
-        "lastModified": 1795695115,
-        "narHash": "sha256-SSduGznHJk1gE+aVrv2o+3+76vq44YLBTsu57q9gick=",
+        "lastModified": 1796043187,
+        "narHash": "sha256-fioLipASsukd1/cUOsSkNvF74fngiCX6P2+SR0kOrtc=",
         "ref": "refs/heads/main",
-        "rev": "90fafdb72ae453c2a8661cec6c5e2dfc7f9ba8b3",
-        "revCount": 8,
+        "rev": "5e0b04a809d89d8891a73fe55c887c70bd936ead",
+        "revCount": 9,
         "type": "git",
         "url": "ssh://git@github.com/dfjay/dotfiles-spectrum"
       },
