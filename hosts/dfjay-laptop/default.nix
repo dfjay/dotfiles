@@ -11,7 +11,7 @@
   useremail = "mail@dfjay.com";
 
   darwinStateVersion = 7;
-  homeStateVersion = "26.11";
+  homeStateVersion = "27.05";
 
   modules =
     profiles.workstation

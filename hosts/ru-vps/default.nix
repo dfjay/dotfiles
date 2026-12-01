@@ -8,7 +8,7 @@
   nixpkgs = "nixpkgs-stable";
   home-manager = "home-manager-stable";
   nixosStateVersion = "26.05";
-  homeStateVersion = "26.05";
+  homeStateVersion = "26.11";
 
   modules = profiles.server;
 

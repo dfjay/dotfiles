@@ -7,7 +7,7 @@
   userdesc = "Pavel Yozhikov";
 
   nixosStateVersion = "25.11";
-  homeStateVersion = "26.11";
+  homeStateVersion = "27.05";
 
   modules =
     profiles.workstation
