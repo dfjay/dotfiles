@@ -93,6 +93,11 @@
           remapCapsLockToEscape = true;
         };
       };
+
+      programs.gnupg.agent = {
+        enable = true;
+        enableSSHSupport = true;
+      };
     };
 
   homeModule =
@@ -100,6 +105,10 @@
 
     {
       services.gpg-agent.pinentry.package = pkgs.pinentry_mac;
+
+      # `gpg-agent --supervised` needs systemd-style fds that launchd doesn't pass,
+      # so the job respawns every 10s. nix-darwin's programs.gnupg.agent starts it.
+      launchd.agents.gpg-agent.enable = lib.mkForce false;
 
       home.activation.screenshotsDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p "$HOME/Pictures/Screenshots"
