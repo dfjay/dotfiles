@@ -39,17 +39,6 @@
 
       programs.claude-code.settings = {
         enabledPlugins."gopls-lsp@claude-plugins-nix" = true;
-        permissions.allow = [
-          "Bash(go build *)"
-          "Bash(go test *)"
-          "Bash(go vet *)"
-          "Bash(go fmt *)"
-          "Bash(go list *)"
-          "Bash(go env *)"
-          "Bash(go mod *)"
-          "Bash(golangci-lint *)"
-          "Bash(gofumpt *)"
-        ];
         hooks.PostToolUse = [
           {
             matcher = "Edit|Write";

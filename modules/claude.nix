@@ -28,58 +28,20 @@
           # Keeps the claude.ai session link out of commit messages; this repo
           # is public, so the session id would be published with it.
           attribution.sessionUrl = false;
-          permissions = {
-            allow = [
-              # git
-              "Bash(git status *)"
-              "Bash(git diff *)"
-              "Bash(git log *)"
-              "Bash(git show *)"
-              "Bash(git blame *)"
-              "Bash(git branch)"
-              "Bash(git branch --list *)"
-              "Bash(git branch --show-current)"
-              "Bash(git branch -a)"
-              "Bash(git branch -vv)"
-              "Bash(git stash list *)"
-              "Bash(git stash show *)"
-              "Bash(git fetch *)"
-              "Bash(git rev-parse *)"
-              "Bash(git remote)"
-              "Bash(git remote -v)"
-              "Bash(git remote get-url *)"
-              "Bash(git add *)"
-
-              # utilities
-              "Bash(jq *)"
-              "Bash(which *)"
-              "Bash(ls *)"
-              "Bash(pwd)"
-              "Bash(cat *)"
-              "Bash(head *)"
-              "Bash(tail *)"
-              "Bash(grep *)"
-              "Bash(rg *)"
-              "Bash(wc *)"
-              "Bash(sort *)"
-              "Bash(mkdir *)"
-              "Bash(echo *)"
-            ];
-            deny = [
-              "Bash(rm -rf /)"
-              "Bash(rm -rf /*)"
-              "Bash(sudo *)"
-              "Read(~/.netrc)"
-              "Read(~/.ssh/**)"
-              "Read(~/.gnupg/**)"
-              "Read(~/.password-store/**)"
-              "Read(~/.local/share/gopass/**)"
-              "Read(~/.config/sops/**)"
-              "Read(~/.config/sops-nix/**)"
-              "Read(~/.config/gh/hosts.yml)"
-              "Read(~/.config/glab-cli/**)"
-            ];
-          };
+          permissions.deny = [
+            "Bash(rm -rf /)"
+            "Bash(rm -rf /*)"
+            "Bash(sudo *)"
+            "Read(~/.netrc)"
+            "Read(~/.ssh/**)"
+            "Read(~/.gnupg/**)"
+            "Read(~/.password-store/**)"
+            "Read(~/.local/share/gopass/**)"
+            "Read(~/.config/sops/**)"
+            "Read(~/.config/sops-nix/**)"
+            "Read(~/.config/gh/hosts.yml)"
+            "Read(~/.config/glab-cli/**)"
+          ];
           statusLine = {
             type = "command";
             command =

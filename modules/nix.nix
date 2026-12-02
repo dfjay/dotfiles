@@ -66,12 +66,6 @@
       };
 
       programs.claude-code.settings = {
-        permissions.allow = [
-          "Bash(nix build *)"
-          "Bash(nix eval *)"
-          "Bash(nix flake *)"
-          "Bash(nixfmt *)"
-        ];
         hooks.PostToolUse = [
           {
             matcher = "Edit|Write";

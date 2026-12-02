@@ -102,12 +102,6 @@
           "jdtls-lsp@claude-plugins-nix" = true;
           "kotlin-lsp@claude-plugins-nix" = true;
         };
-        permissions.allow = [
-          "Bash(gradle build *)"
-          "Bash(gradle test *)"
-          "Bash(./gradlew build *)"
-          "Bash(./gradlew test *)"
-        ];
         hooks.PostToolUse = [
           {
             matcher = "Edit|Write";
