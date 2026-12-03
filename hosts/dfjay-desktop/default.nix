@@ -19,6 +19,9 @@
       desktop.noctalia
       games
       locale
+
+      # tools
+      opencode
     ]);
 
   config =
