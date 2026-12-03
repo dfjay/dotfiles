@@ -25,6 +25,7 @@
       codex
       idea
       ollama
+      opencode
       games
       rclone
       web3
