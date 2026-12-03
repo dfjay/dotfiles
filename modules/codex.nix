@@ -11,6 +11,22 @@
           approval_policy = "on-request";
           approvals_reviewer = "auto_review";
 
+          tui = {
+            vim_mode_default = true;
+            notifications = [
+              "agent-turn-complete"
+              "approval-requested"
+            ];
+            status_line = [
+              "model"
+              "current-dir"
+              "git-branch"
+              "context-used"
+              "five-hour-limit"
+              "weekly-limit"
+            ];
+          };
+
           permissions.workspace-guarded = {
             extends = ":workspace";
             filesystem = lib.genAttrs [
