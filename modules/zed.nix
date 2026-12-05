@@ -56,6 +56,7 @@
           project_panel = {
             dock = "right";
             folder_indicator = "both";
+            indent_guides.show = "never";
           };
           outline_panel.dock = "right";
           collaboration_panel.dock = "right";
@@ -71,6 +72,7 @@
             show_background = true;
           };
           git.inline_blame.delay_ms = 1000;
+          lsp_results_location = "picker";
           auto_signature_help = false;
           show_signature_help_after_edits = true;
           hover_popover_delay = 550;

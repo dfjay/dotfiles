@@ -1,7 +1,11 @@
 # Update all the flake inputs
 [group('nix')]
 up:
-  nix flake update
+  #!/usr/bin/env bash
+  if github_token=$(gh auth token --hostname github.com 2>/dev/null); then
+    export NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"extra-access-tokens = github.com=$github_token"
+  fi
+  exec nix flake update
 
 # Update all the flake inputs and apply the current system configuration
 [group('nix')]
