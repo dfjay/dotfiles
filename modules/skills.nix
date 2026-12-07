@@ -40,7 +40,6 @@
         lib.mapAttrs' (name: source: lib.nameValuePair "${prefix}/${name}" { inherit source; }) skills;
     in
     {
-      programs.opencode.skills = skills;
       programs.claude-code.skills = skills;
 
       home.file = mkSkillFiles ".agents/skills";

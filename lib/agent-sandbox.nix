@@ -13,12 +13,7 @@
 }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
-  inherit (config.xdg)
-    cacheHome
-    configHome
-    dataHome
-    stateHome
-    ;
+  inherit (config.xdg) cacheHome configHome dataHome;
 
   gpgHome = config.programs.gpg.homedir;
   piDir = config.programs.pi-coding-agent.configDir;
@@ -45,10 +40,6 @@ let
     "${configHome}/glab-cli"
     config.sops.defaultSecretsMountPoint
     "~/.claude/.credentials.json"
-    "${dataHome}/opencode"
-    "${stateHome}/opencode"
-    "${cacheHome}/opencode"
-    "${configHome}/opencode/service*.json"
   ]
   # macOS signs through the agent socket, so only the key material is hidden.
   ++ (
