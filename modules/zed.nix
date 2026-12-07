@@ -1,6 +1,6 @@
 {
   homeModule =
-    { config, ... }:
+    { config, lib, ... }:
 
     let
       inherit (config.stylix.fonts) monospace sansSerif;
@@ -97,7 +97,11 @@
             };
           };
           agent_servers = {
-            "claude-acp" = {
+            "pi-acp" = lib.mkIf config.programs.pi-coding-agent.enable {
+              type = "registry";
+              env.PI_ACP_PI_COMMAND = "${config.home.profileDirectory}/bin/pi";
+            };
+            "claude-acp" = lib.mkIf config.programs.claude-code.enable {
               type = "registry";
               default_config_options = {
                 model = "opus";
