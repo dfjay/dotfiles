@@ -60,9 +60,25 @@
 
           greetd = {
             useDefaultRules = lib.mkForce true;
-            rules = lib.genAttrs [ "auth" "account" "password" "session" ] (_: {
-              login.enable = false;
-            });
+            rules =
+              let
+                # Autologin skips PAM auth, so supply PAM_AUTHTOK before oo7 opens the session.
+                oo7Order = config.security.pam.services.greetd.rules.session.oo7.order;
+                fdeBootPw = keyname: offset: {
+                  order = oo7Order - offset;
+                  control = "optional";
+                  modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";
+                  settings = { inherit keyname; };
+                };
+              in
+              {
+                auth.login.enable = false;
+                account.login.enable = false;
+                password.login.enable = false;
+                session.login.enable = false;
+                session.fde_boot_pw_passphrase = fdeBootPw "cryptsetup" 2;
+                session.fde_boot_pw_luks2_pin = fdeBootPw "luks2-pin" 1;
+              };
             startSession = true;
             oo7.enable = true;
           };
@@ -71,6 +87,11 @@
 
       # Suppress systemd-machine-id-commit.service since machine-id is persisted via preservation
       systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
+
+      services.greetd.settings.initial_session = {
+        user = username;
+        command = lib.getExe' config.programs.hyprland.package "start-hyprland";
+      };
 
       services.printing.enable = true;
       services.ntpd-rs.enable = true;
