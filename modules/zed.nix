@@ -105,7 +105,6 @@
                 mode = "auto";
               };
             };
-            "codex-acp".type = "registry";
           };
 
           telemetry.metrics = false;

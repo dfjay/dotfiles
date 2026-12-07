@@ -29,7 +29,7 @@
         (import ../lib/post-edit-hook.nix {
           extensions = [ "nix" ];
           statusMessage = "Nix: format...";
-          command = ''${lib.getExe pkgs.nixfmt} "$file"'';
+          format = ''${lib.getExe pkgs.nixfmt} "$file"'';
         })
         (
           { options, ... }:

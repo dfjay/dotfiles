@@ -22,7 +22,6 @@
       smudge
 
       # tools
-      codex
       idea
       ollama
       opencode

@@ -22,7 +22,7 @@
             "kts"
           ];
           statusMessage = "Kotlin: format...";
-          command = ''${lib.getExe pkgs.ktlint} --format "$file"'';
+          format = ''${lib.getExe pkgs.ktlint} --format "$file"'';
         })
         (
           { options, ... }:

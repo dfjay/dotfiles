@@ -7,8 +7,10 @@
         (import ../lib/post-edit-hook.nix {
           extensions = [ "go" ];
           statusMessage = "Go: format + vet...";
-          command = ''
+          format = ''
             ${lib.getExe pkgs.golangci-lint} fmt --no-config -E gofumpt -E goimports "$file"
+          '';
+          verify = ''
             cd -- "$(dirname -- "$file")"
             ${lib.getExe pkgs.go} vet ./... 2>&1 | sed -n '1,20p'
           '';

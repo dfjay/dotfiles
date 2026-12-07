@@ -82,6 +82,8 @@
         "${pi.configDir}/extensions/claude-footer/index.ts".source = ./footer.ts;
         # System-prompt sections that apply to GPT models only.
         "${pi.configDir}/extensions/gpt-prompt/index.ts".source = ./gpt-prompt.ts;
+        # Formats files the agent edited once per run, with the scripts from lib/post-edit-hook.nix.
+        "${pi.configDir}/extensions/post-edit-format/index.ts".source = ./post-edit-format.ts;
         "${pi.configDir}/web-search.json".source = json.generate "pi-web-search.json" {
           provider = "exa";
           ssrf.trustEnvProxy = true;
