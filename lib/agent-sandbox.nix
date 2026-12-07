@@ -65,7 +65,12 @@ let
     allowPty = true;
     filesystem = {
       denyRead = protectedPaths;
-      allowRead = mcpSecretFiles;
+      allowRead =
+        mcpSecretFiles
+        ++ lib.optionals isLinux [
+          "${gpgHome}/pubring.kbx"
+          "${gpgHome}/pubring.gpg"
+        ];
       allowWrite = [
         "."
         cacheDir
