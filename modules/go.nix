@@ -4,6 +4,15 @@
 
     {
       imports = [
+        (import ../lib/post-edit-hook.nix {
+          extensions = [ "go" ];
+          statusMessage = "Go: format + vet...";
+          command = ''
+            ${lib.getExe pkgs.golangci-lint} fmt --no-config -E gofumpt -E goimports "$file"
+            cd -- "$(dirname -- "$file")"
+            ${lib.getExe pkgs.go} vet ./... 2>&1 | sed -n '1,20p'
+          '';
+        })
         (
           { options, ... }:
           {
@@ -37,28 +46,6 @@
         gopls
       ];
 
-      programs.claude-code.settings = {
-        enabledPlugins."gopls-lsp@claude-plugins-nix" = true;
-        hooks.PostToolUse = [
-          {
-            matcher = "Edit|Write";
-            hooks = [
-              {
-                type = "command";
-                command = ''
-                  input=$(cat)
-                  file=$(echo "$input" | ${lib.getExe pkgs.jq} -r '.tool_input.file_path // empty')
-                  if [[ "$file" == *.go ]]; then
-                    ${lib.getExe pkgs.golangci-lint} fmt --no-config -E gofumpt -E goimports "$file" 2>/dev/null
-                    dir=$(dirname "$file")
-                    cd "$dir" && ${lib.getExe pkgs.go} vet ./... 2>&1 | head -20
-                  fi
-                '';
-                statusMessage = "Go: format + vet...";
-              }
-            ];
-          }
-        ];
-      };
+      programs.claude-code.settings.enabledPlugins."gopls-lsp@claude-plugins-nix" = true;
     };
 }

@@ -16,6 +16,14 @@
     in
     {
       imports = [
+        (import ../lib/post-edit-hook.nix {
+          extensions = [
+            "kt"
+            "kts"
+          ];
+          statusMessage = "Kotlin: format...";
+          command = ''${lib.getExe pkgs.ktlint} --format "$file"'';
+        })
         (
           { options, ... }:
           {
@@ -97,31 +105,9 @@
         ktlint
       ];
 
-      programs.claude-code.settings = {
-        enabledPlugins = {
-          "jdtls-lsp@claude-plugins-nix" = true;
-          "kotlin-lsp@claude-plugins-nix" = true;
-        };
-        hooks.PostToolUse = [
-          {
-            matcher = "Edit|Write";
-            hooks = [
-              {
-                type = "command";
-                command = ''
-                  input=$(cat)
-                  file=$(echo "$input" | ${lib.getExe pkgs.jq} -r '.tool_input.file_path // empty')
-                  case "$file" in
-                    *.kt | *.kts)
-                      ${lib.getExe pkgs.ktlint} --format "$file" 2>/dev/null
-                      ;;
-                  esac
-                '';
-                statusMessage = "Kotlin: format...";
-              }
-            ];
-          }
-        ];
+      programs.claude-code.settings.enabledPlugins = {
+        "jdtls-lsp@claude-plugins-nix" = true;
+        "kotlin-lsp@claude-plugins-nix" = true;
       };
     };
 
