@@ -8,7 +8,18 @@
           extensions = [ "go" ];
           statusMessage = "Go: format + vet...";
           format = ''
-            ${lib.getExe pkgs.golangci-lint} fmt --no-config -E gofumpt -E goimports "$file"
+            cd -- "$(dirname -- "$file")"
+            dir=$PWD
+            while :; do
+              for config in .golangci.yml .golangci.yaml .golangci.toml .golangci.json; do
+                if [[ -e "$dir/$config" ]]; then
+                  exec ${lib.getExe pkgs.golangci-lint} fmt "$file"
+                fi
+              done
+              [[ $dir == / ]] && break
+              dir=$(dirname -- "$dir")
+            done
+            exec ${lib.getExe pkgs.golangci-lint} fmt --no-config -E gofumpt -E goimports "$file"
           '';
           verify = ''
             cd -- "$(dirname -- "$file")"
