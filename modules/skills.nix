@@ -25,6 +25,7 @@
       ] (name: "${pkgs.gcx.src}/claude-plugin/skills/${name}");
 
       skills = {
+        context7-mcp = "${pkgs.context7-mcp}/share/skills/context7-mcp/context7-mcp";
         playwright-cli = pkgs.playwright-cli.skill;
         use-modern-go = "${inputs.go-modern-guidelines}/plugin/skills/use-modern-go";
         grilling = "${pocock}/productivity/grilling";
