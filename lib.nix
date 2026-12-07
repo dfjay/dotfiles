@@ -1,6 +1,6 @@
 { lib }:
 let
-  inherit (builtins) readDir;
+  inherit (builtins) pathExists readDir;
   inherit (lib)
     any
     attrValues
@@ -35,7 +35,14 @@ let
     mapAttrs' (
       filename: _: nameValuePair (removeSuffix ".nix" filename) (import (path + "/${filename}"))
     ) nixFiles
-    // mapAttrs (dirname: _: collectFiles (path + "/${dirname}")) subDirs;
+    // mapAttrs (
+      dirname: _:
+      let
+        dir = path + "/${dirname}";
+      in
+      # A default.nix makes the directory one module.
+      if pathExists (dir + "/default.nix") then import (dir + "/default.nix") else collectFiles dir
+    ) subDirs;
 
   tree = collectFiles ./modules;
 
@@ -53,8 +60,7 @@ let
 
   flat = flatten "" tree;
 
-  # Leaves are the published names, not the modules, so a typo in a host list
-  # surfaces as an undefined variable where it was written.
+  # Leaves are names, not modules: a typo in a host list becomes an undefined variable.
   names =
     prefix: node:
     mapAttrs (
@@ -82,8 +88,7 @@ in
     ) (collectFiles ./profiles)
   );
 
-  # Published as flake.modules.<class>.<name> so that any other file can extend
-  # a module by defining into the same name.
+  # Published as flake.modules.<class>.<name>, so other files can extend a module by the same name.
   flakeModules = mapAttrs (
     _: attr: mapAttrs (_: bundle: bundle.${attr}) (filterAttrs (_: bundle: bundle ? ${attr}) flat)
   ) classes;

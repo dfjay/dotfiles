@@ -32,6 +32,7 @@ profiles.base
   nix-index
   nushell
   nvim
+  pi
   postgres
   python
   ripgrep-all

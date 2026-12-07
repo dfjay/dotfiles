@@ -25,6 +25,7 @@
           ".DS_Store"
           ".claude/"
           ".mcp.json"
+          ".pi/"
           ".zed/"
         ];
 
