@@ -19,7 +19,10 @@
         };
 
         settings = {
-          env = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          env = {
+            CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
           };
           enableVimMode = true;
