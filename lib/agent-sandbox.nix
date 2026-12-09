@@ -22,6 +22,8 @@ let
   cacheDir = "${cacheHome}/agent-sandbox";
   # gh reads it on every start, so only writes are blocked.
   ghHosts = "${configHome}/gh/hosts.yml";
+  # Like gh, glab can use its existing login but cannot change it.
+  glabConfigDir = "${configHome}/glab-cli";
 
   inherit (config.programs) mcp;
   context7Key = mcp.servers.context7.env.CONTEXT7_API_KEY.file or null;
@@ -37,7 +39,6 @@ let
     "~/.password-store"
     "${dataHome}/gopass"
     "${configHome}/sops"
-    "${configHome}/glab-cli"
     config.sops.defaultSecretsMountPoint
     "~/.claude/.credentials.json"
   ]
@@ -79,6 +80,7 @@ let
       denyWrite = protectedPaths ++ [
         sopsConfigDir
         ghHosts
+        glabConfigDir
       ];
     };
     network = {
@@ -116,6 +118,12 @@ let
   entrypoint = pkgs.writeShellScript "${name}-entrypoint" ''
     ${lib.toShellVars env}
     export ${toString (lib.attrNames env)}
+    # On macOS glab otherwise falls back to ~/Library/Application Support.
+    export GLAB_CONFIG_DIR="''${GLAB_CONFIG_DIR:-${glabConfigDir}}"
+    ${lib.optionalString isDarwin ''
+      # Verify with the CA bundle without granting the sandbox access to trustd.
+      export GLAB_CA_CERT="''${GLAB_CA_CERT:-/etc/ssl/cert.pem}"
+    ''}
     # On macOS the JVM's temp directory is outside the sandbox and ignores TMPDIR.
     export JAVA_TOOL_OPTIONS="''${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.io.tmpdir=$TMPDIR"
     ${launch}
