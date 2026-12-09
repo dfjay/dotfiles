@@ -78,6 +78,7 @@
             done
           '';
         };
+        "${pi.configDir}/prompts/review.md".source = ./prompts/review.md;
         # Claude Code-style footer with 5h/7d subscription limits.
         "${pi.configDir}/extensions/claude-footer/index.ts".source = ./footer.ts;
         # System-prompt sections that apply to GPT models only.
