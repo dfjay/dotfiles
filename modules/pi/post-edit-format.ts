@@ -6,9 +6,9 @@
  * Formatters are linked by lib/post-edit-hook.nix to `<agent dir>/post-edit-format/<extension>`.
  */
 
-import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { extname, isAbsolute, join, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const FORMATTER_DIR = join(process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi", "agent"), "post-edit-format");
@@ -25,7 +25,22 @@ function read(path: string): string | null {
 	}
 }
 
+function realPath(path: string): string {
+	try {
+		return realpathSync(path);
+	} catch {
+		return path;
+	}
+}
+
+function isWithin(dir: string, file: string): boolean {
+	const path = relative(dir, file);
+	return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+}
+
 export default function postEditFormat(pi: ExtensionAPI) {
+	const tempDir = tmpdir();
+	const realTempDir = realPath(tempDir);
 	const pending = new Set<string>();
 	let continuations = 0;
 
@@ -52,8 +67,11 @@ export default function postEditFormat(pi: ExtensionAPI) {
 			const ext = extname(file).slice(1);
 			if (!ext) continue;
 			const formatter = join(FORMATTER_DIR, ext);
+			if (!existsSync(formatter)) continue;
+			// Check both spellings: macOS, for example, aliases /tmp to /private/tmp.
+			if (isWithin(tempDir, file) || isWithin(realTempDir, realPath(file))) continue;
 			const before = read(file);
-			if (before === null || !existsSync(formatter)) continue;
+			if (before === null) continue;
 			const result = await pi.exec(formatter, [file], { cwd: ctx.cwd, timeout: TIMEOUT_MS, signal: ctx.signal });
 			if (result.code !== 0) {
 				const output = `${result.stdout}${result.stderr}`.trim().split("\n").slice(0, 20).join("\n");
