@@ -1,17 +1,21 @@
 {
   homeModule =
     {
-      config,
       pkgs,
       lib,
       ...
     }:
 
     let
-      javaHome = config.programs.java.package.home;
-
-      kotlinLspEnv = {
-        JAVA_HOME = javaHome;
+      kotlin-nvim = pkgs.vimUtils.buildVimPlugin {
+        pname = "kotlin.nvim";
+        version = "2.6.0";
+        src = pkgs.fetchFromGitHub {
+          owner = "AlexandrosAlexiou";
+          repo = "kotlin.nvim";
+          rev = "v2.6.0";
+          hash = "sha256-0iLGPHO6Jrw+cNsycZmKhB5cRnUbSWZP9Q7Lu6tiu7w=";
+        };
       };
     in
     {
@@ -37,31 +41,32 @@
                   format.enable = false;
                 };
 
-                # nvf only ships the deprecated fwcd server; JetBrains kotlin-lsp is below
+                languages.scala.enable = true;
+
+                # nvf only ships the deprecated fwcd server, so only its grammar is used
                 languages.kotlin = {
                   enable = true;
                   lsp.enable = false;
                 };
 
-                lsp.servers.kotlin-lsp = {
-                  cmd = [
-                    (lib.getExe pkgs.kotlin-lsp-proxy)
-                    (lib.getExe pkgs.kotlin-lsp)
-                    "--stdio"
-                  ];
-                  cmd_env = kotlinLspEnv;
-                  filetypes = [ "kotlin" ];
-                  # nvf types root_markers as a flat list, where the nearest build.gradle
-                  # of a submodule would win over the project's settings.gradle
-                  root_dir = lib.generators.mkLuaInline ''
-                    function(bufnr, on_dir)
-                      on_dir(vim.fs.root(bufnr, {
-                        { "settings.gradle.kts", "settings.gradle", "workspace.json" },
-                        { "build.gradle.kts", "build.gradle", "pom.xml" },
-                        ".git",
-                      }))
-                    end
+                # Starts JetBrains kotlin-lsp itself and handles what the server expects from
+                # its client: jar sources, completion, inlay hints. Do not enable the server
+                # through lsp.servers, the hints would stay empty
+                extraPlugins.kotlin-nvim = {
+                  package = kotlin-nvim;
+                  setup = ''
+                    vim.env.KOTLIN_LSP_DIR = "${pkgs.kotlin-lsp}/share/kotlin-lsp"
+                    require("kotlin").setup({
+                      -- nvim-ufo folds the buffers
+                      folding = { enabled = false },
+                    })
                   '';
+                };
+
+                # kotlin.nvim opens package folders and moves files with it
+                utility.oil-nvim = {
+                  enable = true;
+                  setupOpts.default_file_explorer = false;
                 };
               };
             };
@@ -72,28 +77,6 @@
       programs.java = {
         enable = true;
         package = pkgs.zulu25;
-      };
-
-      programs.zed-editor = {
-        extensions = [
-          "java"
-          "kotlin"
-        ];
-        userSettings = {
-          lsp.kotlin-lsp.binary = {
-            path = lib.getExe pkgs.kotlin-lsp-proxy;
-            arguments = [
-              (lib.getExe pkgs.kotlin-lsp)
-              "--stdio"
-            ];
-            env = kotlinLspEnv;
-          };
-          languages = {
-            Kotlin.language_servers = [ "kotlin-lsp" ];
-            # scalafmt's default maxColumn
-            Scala.wrap_guides = [ 80 ];
-          };
-        };
       };
 
       home.packages = with pkgs; [

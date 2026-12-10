@@ -19,12 +19,12 @@
     in
     {
       home.file.".ideavimrc".text = ''
-        " Leader bindings follow nvf; scope differs in places (<leader>fs, <leader>fb)
+        " Same keys as in nvim where the IDE has an equivalent
 
         let mapleader = " "
 
         set scrolloff=5
-        set incsearch
+        set incsearch hlsearch
         set ignorecase
         set smartcase
         set relativenumber number
@@ -37,28 +37,46 @@
 
         Plug 'machakann/vim-highlightedyank'
         Plug 'tpope/vim-commentary'
-        Plug 'tpope/vim-surround'
+        " s and S jump to any place by two characters, as flash in nvim
+        Plug 'justinmk/vim-sneak'
 
         map Q gq
 
-        " Find, as telescope in nvim
+        " Find
         let g:WhichKeyDesc_find = "<leader>f Find"
         nmap <leader>ff <Action>(GotoFile)
         nmap <leader>fg <Action>(FindInPath)
-        nmap <leader>fb <Action>(RecentFiles)
+        nmap <leader>fo <Action>(RecentFiles)
         nmap <leader>fs <Action>(GotoSymbol)
+        nmap <leader>fd <Action>(ActivateProblemsViewToolWindow)
+        nmap <leader>sr <Action>(ReplaceInPath)
 
-        " LSP defaults of neovim 0.11+
+        " Code navigation
         nmap grr <Action>(ShowUsages)
+        nmap gri <Action>(GotoImplementation)
+        nmap grt <Action>(GotoTypeDeclaration)
         nmap grn <Action>(RenameElement)
         nmap gra <Action>(ShowIntentionActions)
-        nmap gri <Action>(GotoImplementation)
         nmap gO <Action>(FileStructurePopup)
         nmap ]d <Action>(GotoNextError)
         nmap [d <Action>(GotoPreviousError)
+        nmap ]f <Action>(MethodDown)
+        nmap [f <Action>(MethodUp)
+        nmap <leader>ii <Action>(CallHierarchy)
+        nmap <leader>it <Action>(TypeHierarchy)
 
-        " File manager, as yazi in nvim
+        " Panels
+        nmap <leader>e <Action>(ActivateProjectToolWindow)
+        nmap <leader>o <Action>(ActivateStructureToolWindow)
         nmap <leader>- <Action>(SelectInProjectView)
+        nmap <leader>bd <Action>(CloseContent)
+
+        " Git
+        nmap <leader>gh <Action>(Vcs.ShowTabbedFileHistory)
+
+        " Folds
+        nmap zR <Action>(ExpandAllRegions)
+        nmap zM <Action>(CollapseAllRegions)
       '';
 
       programs.claude-code.mcpServers.intellij = {

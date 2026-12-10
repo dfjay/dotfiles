@@ -1,8 +1,22 @@
 {
   homeModule =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
 
     {
+      imports = [
+        (
+          { options, ... }:
+          {
+            config = lib.optionalAttrs (options.programs ? nvf) {
+              programs.nvf.settings.vim = {
+                lsp.enable = true;
+                languages.helm.enable = true;
+              };
+            };
+          }
+        )
+      ];
+
       home.packages = with pkgs; [
         helm-ls
         k3d

@@ -9,17 +9,17 @@ final: _prev: {
       sources = {
         aarch64-darwin = {
           url = "${dist}-aarch64.sit";
-          hash = "sha256-LSI4j1i+b036eo8YweIxhxFk3KzBbkB1WQKdcjKBa0o=";
+          hash = "sha256-23LwK0pwk2Ez1m/751QLvtHaN0CrSCLcZoTt0E5RspY=";
         };
         x86_64-linux = {
           url = "${dist}.tar.gz";
-          hash = "sha256-45jnmQJ/QXSeoz+qV0cDB9E9QPkQlhhYx+MK29d4rgg=";
+          hash = "sha256-AjLPlZ/1nhOMfOLoZlAYykYiytEIjWOqcn5bT2znNxc=";
         };
       };
     in
     {
       pname = "kotlin-lsp";
-      version = "271.2085.0";
+      version = "271.3588.0";
 
       src = final.fetchurl sources.${final.stdenvNoCC.hostPlatform.system};
 
