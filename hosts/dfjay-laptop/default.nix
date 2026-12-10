@@ -155,6 +155,7 @@
           "loopback"
           "lulu"
           "mos"
+          "netnewswire"
           "obsidian"
           "sfm"
           "signal"
