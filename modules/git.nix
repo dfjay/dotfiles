@@ -26,7 +26,6 @@
           ".claude/"
           ".mcp.json"
           ".pi/"
-          ".zed/"
         ];
 
         settings = {

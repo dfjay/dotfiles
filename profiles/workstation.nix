@@ -41,5 +41,4 @@ profiles.base
   ssh
   tealdeer
   yubikey
-  zed
 ])

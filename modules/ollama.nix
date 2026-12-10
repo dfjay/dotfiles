@@ -14,15 +14,5 @@
           ''
         );
       };
-
-      programs.zed-editor.userSettings.edit_predictions = {
-        provider = "ollama";
-        ollama = {
-          api_url = "http://localhost:11434";
-          model = "zeta2.1";
-          prompt_format = "infer";
-          max_output_tokens = 512;
-        };
-      };
     };
 }
