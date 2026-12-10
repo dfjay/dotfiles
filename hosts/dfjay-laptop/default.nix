@@ -164,7 +164,6 @@
           "telegram-desktop"
           "tor-browser"
           "tuta-mail"
-          "yaak"
         ];
       };
     };
