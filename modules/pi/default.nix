@@ -50,6 +50,7 @@
             "${bundledExtensions}/subagent"
           ];
           defaultThinkingLevel = "high";
+          tuiMode = "regular";
           # pi-fast reads this setting before reporting installs and updates.
           enableInstallTelemetry = false;
           terminal.showTerminalProgress = true;
