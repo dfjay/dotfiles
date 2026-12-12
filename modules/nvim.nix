@@ -224,8 +224,9 @@
               return stat and (stat.mtime.sec .. "." .. stat.mtime.nsec) or nil
             end
 
-            -- mtime of the file as nvim last read or wrote it
-            vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "FileChangedShellPost" }, {
+            -- FileChangedShellPost also fires when :checktime keeps a modified buffer.
+            -- Only trust the timestamp of a file we actually read or wrote.
+            vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
               group = group,
               callback = function(args)
                 vim.b[args.buf].autosave_mtime = mtime(args.buf)
