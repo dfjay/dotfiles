@@ -1,10 +1,8 @@
-{
-  inputs,
-  modules,
-  profiles,
-  ...
-}:
-
+{ inputs, aspects, ... }:
+let
+  # The private input still exports a bundle of per-platform modules.
+  spectrum = import "${inputs.spectrum}/spectrum.nix";
+in
 {
   system = "aarch64-darwin";
   user = "dfjay";
@@ -13,30 +11,25 @@
   darwinStateVersion = 7;
   homeStateVersion = "27.05";
 
-  modules =
-    profiles.workstation
-    ++ (with modules; [
-      # system
-      aerospace
-      macos
-      smudge
-
-      # tools
-      idea
-      ollama
-      games
-      rclone
-      web3
-    ])
-    ++ [
-      # work
-      (import "${inputs.spectrum}/spectrum.nix")
-    ];
+  aspects = with aspects; [
+    workstation
+    aerospace
+    macos
+    smudge
+    idea
+    ollama
+    games
+    rclone
+    web3
+  ];
 
   config =
     { pkgs, username, ... }:
     {
+      imports = [ (spectrum.darwinModule or { }) ];
+
       home-manager.users.${username} = {
+        imports = [ (spectrum.homeModule or { }) ];
         sops.age.keyFile = "/Users/${username}/.config/sops/age/keys.txt";
         sops.secrets."netrc" = {
           sopsFile = ../../secrets/personal.yaml;

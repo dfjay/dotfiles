@@ -1,10 +1,11 @@
+{ inputs, ... }:
+
 {
-  homeModule =
+  flake.aspects.nvim.homeManager =
     {
       config,
       lib,
       pkgs,
-      inputs,
       ...
     }:
 

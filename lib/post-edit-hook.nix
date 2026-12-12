@@ -58,7 +58,7 @@ in
     }
   ];
 
-  # Pi runs these once at the end of a run, see modules/pi/post-edit-format.ts.
+  # Pi runs these once at the end of a run, see modules/agents/pi/post-edit-format.ts.
   home.file = lib.mkIf config.programs.pi-coding-agent.enable (
     lib.genAttrs' extensions (
       ext:

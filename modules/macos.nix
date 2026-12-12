@@ -1,5 +1,5 @@
 {
-  darwinModule =
+  flake.aspects.macos.darwin =
     { config, ... }:
     {
       # https://daiderd.com/nix-darwin/manual/index.html#sec-options
@@ -100,7 +100,7 @@
       };
     };
 
-  homeModule =
+  flake.aspects.macos.homeManager =
     { pkgs, lib, ... }:
 
     {

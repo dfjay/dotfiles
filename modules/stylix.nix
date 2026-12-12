@@ -1,10 +1,12 @@
+{ inputs, ... }:
+
 let
   opacity = 0.95;
   fontSize = 12;
 
   mkModule =
     class:
-    { pkgs, inputs, ... }:
+    { pkgs, ... }:
     {
       imports = [ inputs.stylix.${class}.stylix ];
       stylix = {
@@ -51,7 +53,7 @@ let
     };
 in
 {
-  nixosModule =
+  flake.aspects.stylix.nixos =
     { pkgs, ... }:
     {
       imports = [ (mkModule "nixosModules") ];
@@ -61,5 +63,5 @@ in
         size = 24;
       };
     };
-  darwinModule = mkModule "darwinModules";
+  flake.aspects.stylix.darwin = mkModule "darwinModules";
 }

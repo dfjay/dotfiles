@@ -1,5 +1,5 @@
 {
-  darwinModule =
+  flake.aspects.aerospace.darwin =
     { ... }:
     {
       services.aerospace = {

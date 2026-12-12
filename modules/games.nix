@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.games.homeManager =
     { pkgs, ... }:
 
     {
@@ -8,7 +8,7 @@
       ];
     };
 
-  nixosModule =
+  flake.aspects.games.nixos =
     { ... }:
 
     {
@@ -27,7 +27,7 @@
       };
     };
 
-  darwinModule =
+  flake.aspects.games.darwin =
     { ... }:
 
     {

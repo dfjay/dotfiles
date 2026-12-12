@@ -1,5 +1,5 @@
 {
-  nixosModule =
+  flake.aspects.desktop-hyprland.nixos =
     { pkgs, ... }:
 
     {
@@ -15,7 +15,7 @@
       };
     };
 
-  homeModule =
+  flake.aspects.desktop-hyprland.homeManager =
     {
       config,
       lib,

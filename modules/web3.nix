@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.web3.homeManager =
     { pkgs, lib, ... }:
 
     let

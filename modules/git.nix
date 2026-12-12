@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.git.homeManager =
     {
       pkgs,
       username,

@@ -1,9 +1,9 @@
 {
-  darwinModule = {
+  flake.aspects.ollama.darwin = {
     homebrew.brews = [ "ollama" ];
   };
 
-  homeModule =
+  flake.aspects.ollama.homeManager =
     { pkgs, lib, ... }:
     {
       services.ollama = {

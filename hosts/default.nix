@@ -2,14 +2,12 @@
   inputs,
   lib,
   config,
-  self-lib,
+  aspects,
   ...
 }:
 let
-  inherit (self-lib) modules profiles getModules;
-
   mkHost = import ./mk-host.nix {
-    inherit inputs lib getModules;
+    inherit inputs lib;
     flakeModules = config.flake.modules;
   };
 
@@ -20,7 +18,7 @@ let
   selfManaged = lib.filter isSelfManaged subdirs;
 
   hosts = lib.genAttrs (lib.filter (name: !isSelfManaged name) subdirs) (
-    name: (import (./. + "/${name}") { inherit inputs modules profiles; }) // { host = name; }
+    name: (import (./. + "/${name}") { inherit inputs aspects; }) // { host = name; }
   );
 
   colmenaHosts = lib.filterAttrs (_: hostCfg: hostCfg ? colmena) hosts;

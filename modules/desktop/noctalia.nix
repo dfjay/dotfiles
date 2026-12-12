@@ -1,5 +1,5 @@
 {
-  nixosModule =
+  flake.aspects.desktop-noctalia.nixos =
     { config, lib, ... }:
 
     {
@@ -19,7 +19,7 @@
       ];
     };
 
-  homeModule =
+  flake.aspects.desktop-noctalia.homeManager =
     { config, lib, ... }:
 
     let

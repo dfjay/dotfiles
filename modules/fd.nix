@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.fd.homeManager =
     { ... }:
     {
       programs.fd = {

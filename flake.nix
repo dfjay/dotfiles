@@ -123,26 +123,19 @@
 
   outputs =
     inputs:
+    let
+      inherit (inputs.nixpkgs) lib;
+    in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ];
-
       imports = [
         inputs.flake-parts.flakeModules.modules
         ./hosts
-        (
-          { lib, ... }:
-          let
-            self-lib = import ./lib.nix { inherit lib; };
-          in
-          {
-            _module.args = { inherit self-lib; };
+      ]
+      ++ lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive ./modules);
 
-            flake.modules = self-lib.flakeModules;
-          }
-        )
+      systems = [
+        "aarch64-darwin"
+        "x86_64-linux"
       ];
 
       perSystem =

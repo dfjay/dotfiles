@@ -1,4 +1,4 @@
-{ profiles, ... }:
+{ inputs, aspects, ... }:
 
 {
   system = "x86_64-linux";
@@ -10,30 +10,28 @@
   nixosStateVersion = "26.05";
   homeStateVersion = "26.11";
 
-  modules = profiles.server;
+  aspects = [ aspects.server ];
 
   colmena = {
     targetHost = "nl-vps";
     targetUser = "dfjay";
   };
 
-  config =
-    { inputs, ... }:
-    {
-      # Pinned: the first install builds before facter.json is tracked
-      vps.disk = "/dev/vda";
+  config = {
+    # Pinned: the first install builds before facter.json is tracked
+    vps.disk = "/dev/vda";
 
-      # IPv4 over DHCP, IPv6 over SLAAC
-      networking.useDHCP = true;
-      networking.tempAddresses = "disabled";
+    # IPv4 over DHCP, IPv6 over SLAAC
+    networking.useDHCP = true;
+    networking.tempAddresses = "disabled";
 
-      services.princo = {
-        enable = true;
-        config = [
-          ../../vpn/princo.yaml
-          "${inputs.vpn}/princo.yaml"
-        ];
-        node = "nl";
-      };
+    services.princo = {
+      enable = true;
+      config = [
+        ../../vpn/princo.yaml
+        "${inputs.vpn}/princo.yaml"
+      ];
+      node = "nl";
     };
+  };
 }

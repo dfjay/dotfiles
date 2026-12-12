@@ -1,4 +1,4 @@
-{ modules, profiles, ... }:
+{ aspects, ... }:
 
 {
   system = "x86_64-linux";
@@ -9,17 +9,11 @@
   nixosStateVersion = "25.11";
   homeStateVersion = "27.05";
 
-  modules =
-    profiles.workstation
-    ++ (with modules; [
-      # system
-      audio
-      bluetooth
-      desktop.hyprland
-      desktop.noctalia
-      games
-      locale
-    ]);
+  aspects = with aspects; [
+    workstation
+    linux-desktop
+    games
+  ];
 
   config =
     {

@@ -1,5 +1,5 @@
 {
-  darwinModule =
+  flake.aspects.idea.darwin =
     { ... }:
     {
       homebrew.casks = [ "intellij-idea" ];
@@ -7,7 +7,7 @@
       system.defaults.CustomUserPreferences."com.jetbrains.intellij".AppleWindowTabbingMode = "always";
     };
 
-  homeModule =
+  flake.aspects.idea.homeManager =
     {
       config,
       lib,

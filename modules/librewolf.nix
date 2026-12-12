@@ -1,5 +1,5 @@
 {
-  nixosModule = {
+  flake.aspects.librewolf.nixos = {
     xdg.mime.defaultApplications = {
       "text/html" = "librewolf.desktop";
       "x-scheme-handler/http" = "librewolf.desktop";
@@ -7,7 +7,7 @@
     };
   };
 
-  homeModule =
+  flake.aspects.librewolf.homeManager =
     { pkgs, lib, ... }:
     let
       sharedExtensions = with pkgs.firefox-addons; [

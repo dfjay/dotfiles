@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.ripgrep-all.homeManager =
     { ... }:
 
     {

@@ -1,7 +1,6 @@
 {
   inputs,
   lib,
-  getModules,
   flakeModules,
 }:
 hostCfg:
@@ -14,13 +13,17 @@ let
     homeStateVersion
     ;
   userdesc = hostCfg.userdesc or user;
-  hostModules = hostCfg.modules or [ ];
+  selected = hostCfg.aspects or [ ];
   hostConfig = hostCfg.config or null;
 
   isDarwin = lib.hasSuffix "-darwin" system;
   systemClass = if isDarwin then "darwin" else "nixos";
 
-  modulesFor = class: getModules class flakeModules hostModules;
+  modulesFor =
+    class:
+    map (aspect: flakeModules.${class}.${aspect.name}) (
+      lib.filter (aspect: flakeModules.${class} ? ${aspect.name}) selected
+    );
 
   nixpkgs = inputs.${hostCfg.nixpkgs or "nixpkgs"};
   home-manager = inputs.${hostCfg.home-manager or "home-manager"};
@@ -30,8 +33,7 @@ let
     config.allowUnfree = true;
   };
 
-  # Identical for every class, so a module written against a NixOS host keeps
-  # working when a darwin host picks it up.
+  # Keep the argument contract for the private Spectrum and VPN modules.
   specialArgs = {
     inherit
       inputs
@@ -126,12 +128,11 @@ let
   ]
   ++ modulesFor "darwin";
 
-  inert = builtins.filter (
-    name:
-    builtins.isString name
-    && !(flakeModules.${systemClass} ? ${name})
-    && !(flakeModules.homeManager ? ${name})
-  ) hostModules;
+  # Check every included aspect, not just the role selected by the host.
+  members = lib.unique (lib.concatMap (aspect: aspect.members) selected);
+  inert = lib.filter (
+    name: !(flakeModules.${systemClass} ? ${name}) && !(flakeModules.homeManager ? ${name})
+  ) members;
 
   modules =
     lib.throwIf (inert != [ ])

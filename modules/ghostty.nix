@@ -1,5 +1,5 @@
 {
-  homeModule =
+  flake.aspects.ghostty.homeManager =
     { ... }:
     {
       programs.ghostty = {
@@ -10,7 +10,7 @@
       };
     };
 
-  darwinModule =
+  flake.aspects.ghostty.darwin =
     { pkgs, username, ... }:
     {
       home-manager.users.${username}.programs.ghostty.package = pkgs.ghostty-bin;

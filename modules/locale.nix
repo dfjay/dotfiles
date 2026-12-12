@@ -1,5 +1,5 @@
 {
-  nixosModule =
+  flake.aspects.locale.nixos =
     { pkgs, ... }:
 
     {
