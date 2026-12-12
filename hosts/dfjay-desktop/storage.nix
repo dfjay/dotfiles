@@ -123,11 +123,6 @@
         "/var/lib/systemd/coredump"
         "/var/lib/systemd/timers"
         "/var/lib/systemd/rfkill"
-        {
-          directory = "/var/lib/systemd/timesync";
-          user = "systemd-timesync";
-          group = "systemd-timesync";
-        }
         "/var/lib/cups"
         "/var/lib/sbctl"
         "/etc/NetworkManager/system-connections"
