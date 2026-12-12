@@ -35,14 +35,13 @@
       // trailofbitsSkills
       // gcxSkills;
 
-      mkSkillFiles =
-        prefix:
-        lib.mapAttrs' (name: source: lib.nameValuePair "${prefix}/${name}" { inherit source; }) skills;
     in
     {
-      programs.claude-code.skills = skills;
+      programs.claude-code.skills = lib.mkIf config.programs.claude-code.enable skills;
 
-      home.file = mkSkillFiles ".agents/skills";
+      home.file = lib.mapAttrs' (
+        name: source: lib.nameValuePair ".agents/skills/${name}" { inherit source; }
+      ) skills;
 
       home.packages = [ pkgs.playwright-cli ];
     };

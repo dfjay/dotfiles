@@ -45,7 +45,7 @@ let
   '';
 in
 {
-  programs.claude-code.settings.hooks.PostToolUse = [
+  programs.claude-code.settings.hooks.PostToolUse = lib.mkIf config.programs.claude-code.enable [
     {
       matcher = "^(Edit|Write)$";
       hooks = [
@@ -59,10 +59,12 @@ in
   ];
 
   # Pi runs these once at the end of a run, see modules/pi/post-edit-format.ts.
-  home.file = lib.genAttrs' extensions (
-    ext:
-    lib.nameValuePair "${config.programs.pi-coding-agent.configDir}/post-edit-format/${ext}" {
-      source = formatFile;
-    }
+  home.file = lib.mkIf config.programs.pi-coding-agent.enable (
+    lib.genAttrs' extensions (
+      ext:
+      lib.nameValuePair "${config.programs.pi-coding-agent.configDir}/post-edit-format/${ext}" {
+        source = formatFile;
+      }
+    )
   );
 }
