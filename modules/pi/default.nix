@@ -48,7 +48,11 @@
             "${bundledExtensions}/questionnaire.ts"
             "${bundledExtensions}/handoff.ts"
             "${bundledExtensions}/subagent"
+            ./footer.ts
+            ./gpt-prompt.ts
+            ./post-edit-format.ts
           ];
+          prompts = [ ./prompts ];
           defaultThinkingLevel = "high";
           tuiMode = "regular";
           # pi-fast reads this setting before reporting installs and updates.
@@ -79,13 +83,6 @@
             done
           '';
         };
-        "${pi.configDir}/prompts/review.md".source = ./prompts/review.md;
-        # Claude Code-style footer with 5h/7d subscription limits.
-        "${pi.configDir}/extensions/claude-footer/index.ts".source = ./footer.ts;
-        # System-prompt sections that apply to GPT models only.
-        "${pi.configDir}/extensions/gpt-prompt/index.ts".source = ./gpt-prompt.ts;
-        # Formats files the agent edited once per run, with the scripts from lib/post-edit-hook.nix.
-        "${pi.configDir}/extensions/post-edit-format/index.ts".source = ./post-edit-format.ts;
         "${pi.configDir}/web-search.json".source = json.generate "pi-web-search.json" {
           provider = "exa";
           ssrf.trustEnvProxy = true;

@@ -9,12 +9,12 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-const FORMATTER_DIR = join(process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi", "agent"), "post-edit-format");
+const FORMATTER_DIR = join(getAgentDir(), "post-edit-format");
 const TIMEOUT_MS = 60_000;
 // A failing formatter, such as nixfmt on a syntax error, is worth one retry, not an endless loop.
-const MAX_CONTINUATIONS = 2;
+const MAX_CONTINUATIONS = 1;
 const EDIT_TOOLS = new Set(["edit", "write"]);
 
 function read(path: string): string | null {
@@ -44,41 +44,47 @@ export default function postEditFormat(pi: ExtensionAPI) {
 	const pending = new Set<string>();
 	let continuations = 0;
 
-	pi.on("input", async (event) => {
+	pi.on("input", (event) => {
 		if (event.source !== "extension") continuations = 0;
 	});
 
-	pi.on("tool_result", async (event, ctx) => {
+	pi.on("tool_result", (event, ctx) => {
 		if (event.isError || !EDIT_TOOLS.has(event.toolName)) return;
 		const path = event.input.path;
 		if (typeof path !== "string") return;
-		const file = path.startsWith("@") ? path.slice(1) : path;
-		pending.add(isAbsolute(file) ? file : resolve(ctx.cwd, file));
+		const file = path.replace(/^@/, "");
+		pending.add(file.startsWith("~/") ? join(homedir(), file.slice(2)) : resolve(ctx.cwd, file));
 	});
 
 	pi.on("agent_before_settle", async (event, ctx) => {
 		if (pending.size === 0) return;
-		const files = [...pending];
-		pending.clear();
+		const { signal } = ctx;
 
 		const reformatted: string[] = [];
 		const failures: string[] = [];
-		for (const file of files) {
-			const ext = extname(file).slice(1);
-			if (!ext) continue;
-			const formatter = join(FORMATTER_DIR, ext);
-			if (!existsSync(formatter)) continue;
-			// Check both spellings: macOS, for example, aliases /tmp to /private/tmp.
-			if (isWithin(tempDir, file) || isWithin(realTempDir, realPath(file))) continue;
-			const before = read(file);
-			if (before === null) continue;
-			const result = await pi.exec(formatter, [file], { cwd: ctx.cwd, timeout: TIMEOUT_MS, signal: ctx.signal });
-			if (result.code !== 0) {
-				const output = `${result.stdout}${result.stderr}`.trim().split("\n").slice(0, 20).join("\n");
-				failures.push(`${file}\n${output}`);
-				continue;
+		for (const file of pending) {
+			if (signal?.aborted) break;
+			try {
+				const ext = extname(file).slice(1);
+				if (!ext) continue;
+				const formatter = join(FORMATTER_DIR, ext);
+				if (!existsSync(formatter)) continue;
+				// Check both spellings: macOS, for example, aliases /tmp to /private/tmp.
+				if (isWithin(tempDir, file) || isWithin(realTempDir, realPath(file))) continue;
+				const before = read(file);
+				if (before === null) continue;
+				const result = await pi.exec(formatter, [file], { cwd: ctx.cwd, timeout: TIMEOUT_MS, signal });
+				if (signal?.aborted) break;
+				if (result.code !== 0) {
+					const output = `${result.stdout}${result.stderr}`.trim().split("\n").slice(0, 20).join("\n");
+					failures.push(`${file}\n${output}`);
+					continue;
+				}
+				if (read(file) !== before) reformatted.push(file);
+			} finally {
+				// Leave the interrupted file and the rest of the queue for the next run.
+				if (!signal?.aborted) pending.delete(file);
 			}
-			if (read(file) !== before) reformatted.push(file);
 		}
 
 		const entries = [...event.entries];
@@ -102,7 +108,7 @@ export default function postEditFormat(pi: ExtensionAPI) {
 			content: `The formatter failed on these files. Fix them:\n\n${failures.join("\n\n")}`,
 			display: true,
 		});
-		if (continuations >= MAX_CONTINUATIONS) return { entries };
+		if (signal?.aborted || continuations >= MAX_CONTINUATIONS) return { entries };
 		continuations++;
 		return { entries, continue: true };
 	});

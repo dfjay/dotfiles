@@ -8,10 +8,9 @@
  */
 
 import * as fs from "node:fs";
-import * as os from "node:os";
 import * as path from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { getAgentDir, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { truncateToWidth } from "@earendil-works/pi-tui";
 
 interface LimitWindow {
 	label: string;
@@ -21,11 +20,7 @@ interface LimitWindow {
 	minutes: number | null;
 }
 
-const CACHE_FILE = path.join(
-	process.env.PI_CODING_AGENT_DIR ?? path.join(os.homedir(), ".pi", "agent"),
-	"cache",
-	"footer-limits.json",
-);
+const CACHE_FILE = path.join(getAgentDir(), "cache", "footer-limits.json");
 
 const num = (v: unknown): number | null => {
 	const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
@@ -57,11 +52,8 @@ function toWindow(raw: Record<string, unknown> | null | undefined, fallback: str
 	return { label: windowLabel(minutes, fallback), percent, resetAt, minutes };
 }
 
-function fromHeaders(headers: Record<string, string | string[] | undefined>): LimitWindow[] {
-	const h: Record<string, string> = {};
-	for (const [k, v] of Object.entries(headers ?? {})) {
-		if (v != null) h[k.toLowerCase()] = Array.isArray(v) ? v[0] : v;
-	}
+function fromHeaders(headers: Record<string, string>): LimitWindow[] {
+	const h = new Headers(headers);
 	const out: LimitWindow[] = [];
 	for (const [name, fallback] of [
 		["primary", "5h"],
@@ -69,10 +61,10 @@ function fromHeaders(headers: Record<string, string | string[] | undefined>): Li
 	] as const) {
 		const w = toWindow(
 			{
-				used_percent: h[`x-codex-${name}-used-percent`],
-				reset_at: h[`x-codex-${name}-reset-at`],
-				window_minutes: h[`x-codex-${name}-window-minutes`],
-				reset_after_seconds: h[`x-codex-${name}-reset-after-seconds`],
+				used_percent: h.get(`x-codex-${name}-used-percent`),
+				reset_at: h.get(`x-codex-${name}-reset-at`),
+				window_minutes: h.get(`x-codex-${name}-window-minutes`),
+				reset_after_seconds: h.get(`x-codex-${name}-reset-after-seconds`),
 			},
 			fallback,
 		);
@@ -103,7 +95,7 @@ function countdown(resetAt: number | null): string {
 }
 
 export default function claudeFooter(pi: ExtensionAPI) {
-	let windows = new Map<string, LimitWindow>();
+	let windows: LimitWindow[] = [];
 	let source = "none";
 	let seenHeaders = 0;
 	let seenStream = 0;
@@ -111,11 +103,15 @@ export default function claudeFooter(pi: ExtensionAPI) {
 	let gitBusy = false;
 	let requestRender: (() => void) | undefined;
 
+	const setSnapshot = (found: LimitWindow[], from: string) => {
+		// Keep the last window per label, never merging across responses.
+		windows = [...new Map(found.map((w) => [w.label, w])).values()];
+		source = from;
+	};
+
 	const loadCache = () => {
 		try {
-			const saved = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) as LimitWindow[];
-			windows = new Map(saved.map((w) => [w.label, w]));
-			source = "cache";
+			setSnapshot(JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")), "cache");
 		} catch {
 			// no cache yet
 		}
@@ -123,12 +119,10 @@ export default function claudeFooter(pi: ExtensionAPI) {
 
 	const update = (found: LimitWindow[], from: string) => {
 		if (found.length === 0) return;
-		// A response replaces the snapshot; windows are not merged across responses.
-		windows = new Map(found.map((w) => [w.label, w]));
-		source = from;
+		setSnapshot(found, from);
 		try {
 			fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
-			fs.writeFileSync(CACHE_FILE, JSON.stringify([...windows.values()]));
+			fs.writeFileSync(CACHE_FILE, JSON.stringify(windows));
 		} catch {
 			// cache is best-effort
 		}
@@ -136,7 +130,7 @@ export default function claudeFooter(pi: ExtensionAPI) {
 	};
 
 	const refreshGit = async (ctx: ExtensionContext) => {
-		if (gitBusy) return;
+		if (ctx.mode !== "tui" || gitBusy) return;
 		gitBusy = true;
 		try {
 			const r = await pi.exec("git", ["diff", "--quiet", "--ignore-submodules", "HEAD"], {
@@ -156,7 +150,7 @@ export default function claudeFooter(pi: ExtensionAPI) {
 	};
 
 	pi.on("after_provider_response", (event) => {
-		const found = fromHeaders(event.headers as Record<string, string>);
+		const found = fromHeaders(event.headers);
 		if (found.length > 0) {
 			seenHeaders++;
 			update(found, "headers");
@@ -164,14 +158,14 @@ export default function claudeFooter(pi: ExtensionAPI) {
 	});
 
 	pi.on("provider_stream_event", (event) => {
-		const found = fromStreamEvent((event as { data?: unknown }).data);
+		const found = fromStreamEvent(event.data);
 		if (found.length > 0) {
 			seenStream++;
 			update(found, "websocket");
 		}
 	});
 
-	pi.on("session_start", async (_event, ctx) => {
+	pi.on("session_start", (_event, ctx) => {
 		loadCache();
 		void refreshGit(ctx);
 		if (ctx.mode !== "tui") return;
@@ -200,7 +194,8 @@ export default function claudeFooter(pi: ExtensionAPI) {
 					const thinking = pi.getThinkingLevel();
 					const model = ctx.model?.name ?? ctx.model?.id ?? "no-model";
 					parts.push(theme.bold(theme.fg("text", model)) + (thinking !== "off" ? theme.fg("muted", `(${thinking})`) : ""));
-					parts.push(theme.fg("accent", path.basename(ctx.cwd) || ctx.cwd));
+					const folder = path.basename(ctx.cwd) || ctx.cwd;
+					parts.push(theme.fg("accent", folder));
 
 					const branch = footerData.getGitBranch();
 					if (branch) parts.push(theme.fg("warning", `⎇ ${branch}${dirty ? "*" : ""}`));
@@ -210,7 +205,7 @@ export default function claudeFooter(pi: ExtensionAPI) {
 
 					let line = parts.join("  ");
 
-					const live = [...windows.values()]
+					const live = windows
 						.filter((w) => w.resetAt == null || w.resetAt * 1000 > Date.now())
 						.sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0));
 					if (live.length > 0) {
@@ -223,7 +218,12 @@ export default function claudeFooter(pi: ExtensionAPI) {
 						}
 					}
 
-					const statuses = [...footerData.getExtensionStatuses().values()].filter(Boolean);
+					const engramPrefix = `🧠 ${folder} · `;
+					const statuses = [...footerData.getExtensionStatuses()].map(([key, status]) =>
+						key === "engram" && status.startsWith(engramPrefix)
+							? `🧠 ${status.slice(engramPrefix.length)}`
+							: status,
+					).filter(Boolean);
 					if (statuses.length > 0) line += `  ${statuses.join(" ")}`;
 
 					return [truncateToWidth(line, width)];
@@ -232,17 +232,19 @@ export default function claudeFooter(pi: ExtensionAPI) {
 		});
 	});
 
-	for (const evt of ["tool_execution_end", "agent_end", "model_select"] as const) {
-		pi.on(evt, async (_event, ctx) => {
-			void refreshGit(ctx);
-			requestRender?.();
-		});
-	}
+	const refresh = (_event: unknown, ctx: ExtensionContext) => {
+		void refreshGit(ctx);
+		requestRender?.();
+	};
+
+	pi.on("tool_execution_end", refresh);
+	pi.on("agent_end", refresh);
+	pi.on("model_select", () => requestRender?.());
 
 	pi.registerCommand("limits", {
 		description: "Show captured subscription limits (debug for the footer)",
 		handler: async (_args, ctx) => {
-			const lines = [...windows.values()].map(
+			const lines = windows.map(
 				(w) => `${w.label}: ${w.percent}% resets in ${countdown(w.resetAt) || "?"} (window ${w.minutes ?? "?"}m)`,
 			);
 			ctx.ui.notify(

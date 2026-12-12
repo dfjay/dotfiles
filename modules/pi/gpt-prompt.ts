@@ -18,9 +18,8 @@ Treat the final answer as the user's first look at your work. Make it self-conta
 const CODING_STYLE = `Reuse existing logic, types and APIs in the repository when that preserves correctness, and keep the change as narrow as the task allows. Before consolidating or removing code, preserve the behavior its callers rely on. Write code a person can read: no code golf, and no helpers or abstractions that add indirection without removing complexity. Follow the project's own conventions for tests.`;
 
 export default function gptPrompt(pi: ExtensionAPI) {
-	pi.on("before_agent_start", async (event, ctx) => {
-		const sections = event.systemPromptOptions.sections;
-		if (!sections) return;
+	pi.on("before_agent_start", (event, ctx) => {
+		const { sections } = event.systemPromptOptions;
 
 		if (ctx.model?.id.startsWith("gpt-")) {
 			sections.task_completion = TASK_COMPLETION;
