@@ -10,12 +10,26 @@
       pi = config.programs.pi-coding-agent;
       json = pkgs.formats.json { };
       bundledExtensions = "${pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo/examples/extensions";
+      longContextModels = [
+        "gpt-6.3-astra"
+        "gpt-6.2-astra"
+        "gpt-6.2-sol"
+      ];
+      # ChatGPT sign-in advertises this maximum, not the API's 1.05M window.
+      contextWindow = 872000;
+      compactAt = 740000;
     in
     {
       programs.pi-coding-agent = {
         enable = true;
         mutableSettings = true;
+        models.providers.openai.modelOverrides = lib.genAttrs longContextModels (_: {
+          inherit contextWindow;
+        });
         settings = {
+          compaction.modelOverrides = lib.genAttrs (map (id: "openai/${id}") longContextModels) (_: {
+            reserveTokens = contextWindow - compactAt;
+          });
           extensions = [
             "${bundledExtensions}/questionnaire.ts"
             "${bundledExtensions}/handoff.ts"
