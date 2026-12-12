@@ -61,7 +61,7 @@
           isService = true;
           settings = {
             cpu = 6;
-            memory = 8;
+            memory = 4;
             disk = 100;
             arch = "aarch64";
             runtime = "docker";
