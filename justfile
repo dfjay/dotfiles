@@ -43,7 +43,8 @@ provision host target *args:
   root=$(mktemp -d)
   trap 'rm -rf "$root"' EXIT
   install -d -m755 "$root/var/lib/sops-nix"
-  (umask 077; sops decrypt --extract '["age_key"]' "secrets/{{host}}.yaml" > "$root/var/lib/sops-nix/key.txt")
+  (umask 077; sops decrypt --extract '["age_key"]' {{quote("secrets/" + host + ".yaml")}} > "$root/var/lib/sops-nix/key.txt")
+  age-keygen -y "$root/var/lib/sops-nix/key.txt" >/dev/null
   nixos-anywhere \
     --flake ".#{{host}}" \
     --target-host "{{target}}" \
@@ -60,9 +61,22 @@ provision host target *args:
 provision-keys host target:
   #!/usr/bin/env bash
   set -euo pipefail
-  sops decrypt --extract '["age_key"]' "secrets/{{host}}.yaml" \
-    | ssh {{target}} 'sudo mkdir -p /var/lib/sops-nix && sudo tee /var/lib/sops-nix/key.txt > /dev/null && sudo chmod 600 /var/lib/sops-nix/key.txt'
-  echo "✓ age key provisioned on {{target}}"
+  key=$(sops decrypt --extract '["age_key"]' {{quote("secrets/" + host + ".yaml")}})
+  age-keygen -y <<<"$key" >/dev/null
+  # An interrupted SSH stream can look like a successful, but short, write to tee.
+  digest=$(sha256sum <<<"$key")
+  printf '%s\n%s\n' "${digest%% *}" "$key" | ssh -T -- {{quote(target)}} '
+    set -eu
+    read -r digest
+    dir=/var/lib/sops-nix
+    sudo -n mkdir -p "$dir"
+    tmp=$(sudo -n mktemp "$dir/.key.XXXXXXXX")
+    trap "sudo -n rm -f -- $tmp" EXIT
+    sudo -n tee "$tmp" >/dev/null
+    printf "%s  %s\n" "$digest" "$tmp" | sudo -n sha256sum --check --status
+    sudo -n mv -fT -- "$tmp" "$dir/key.txt"
+  '
+  echo "✓ age key provisioned on" {{quote(target)}}
 
 # Generate facter.json from a remote host
 # Usage: just facter-remote us-vps root@89.23.45.67
@@ -72,7 +86,7 @@ facter-remote host target:
   scp {{target}}:/tmp/facter.json hosts/{{host}}/facter.json
   echo "✓ hosts/{{host}}/facter.json updated"
 
-# Deploy config to VPS via colmena and copy age key
+# Deploy config to VPS via colmena (keys are provisioned separately)
 # Usage: just deploy us-vps
 [group('vps')]
 deploy host *args:

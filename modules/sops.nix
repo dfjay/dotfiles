@@ -23,6 +23,9 @@ in
     {
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
       sops = defaultSopsConfig;
-      home.packages = [ pkgs.sops ];
+      home.packages = [
+        pkgs.age
+        pkgs.sops
+      ];
     };
 }

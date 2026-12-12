@@ -45,7 +45,6 @@
 
         home.packages = with pkgs; [
           # CLI
-          age
           caligula
           container
           gcx
