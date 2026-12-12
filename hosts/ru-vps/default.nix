@@ -32,7 +32,6 @@
           "${inputs.vpn}/princo.yaml"
         ];
         node = "ru";
-        planPkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
       };
 
       services.resolved.settings.Resolve.FallbackDNS = [

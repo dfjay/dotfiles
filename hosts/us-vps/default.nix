@@ -34,7 +34,6 @@
           "${inputs.vpn}/princo.yaml"
         ];
         node = "us";
-        planPkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
       };
     };
 }
