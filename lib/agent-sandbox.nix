@@ -7,6 +7,7 @@
   name,
   launch,
   writablePaths ? [ ],
+  environment ? { },
   allowLocalBinding ? false,
   allowMachLookup ? [ ],
   prepare ? "",
@@ -30,7 +31,7 @@ let
   mcpSecretFiles =
     lib.optional (mcp.enable && context7Key != null) context7Key
     ++ lib.optional (
-      config.sops.secrets ? youtrack_mcp_token
+      config ? sops.secrets.youtrack_mcp_token
     ) config.sops.secrets.youtrack_mcp_token.path;
 
   protectedPaths = [
@@ -39,7 +40,7 @@ let
     "~/.password-store"
     "${dataHome}/gopass"
     "${configHome}/sops"
-    config.sops.defaultSecretsMountPoint
+    (config.sops.defaultSecretsMountPoint or "%r/secrets.d")
     "~/.claude/.credentials.json"
   ]
   # macOS signs through the agent socket, so only the key material is hidden.
@@ -113,7 +114,8 @@ let
     npm_config_cache = "${cacheDir}/npm";
     # Not ~/.gradle: its init.d scripts would run on the next unsandboxed build.
     GRADLE_USER_HOME = "${cacheDir}/gradle";
-  };
+  }
+  // environment;
 
   entrypoint = pkgs.writeShellScript "${name}-entrypoint" ''
     ${lib.toShellVars env}

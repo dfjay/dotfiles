@@ -11,6 +11,7 @@ profiles.base
   claude
   direnv
   docker
+  engram
   fd
   fish
   formats

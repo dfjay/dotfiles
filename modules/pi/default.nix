@@ -2,7 +2,6 @@
   homeModule =
     {
       config,
-      inputs,
       lib,
       pkgs,
       ...
@@ -13,24 +12,16 @@
       json = pkgs.formats.json { };
       bundledExtensions = "${pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo/examples/extensions";
       sandboxAgent = import ../../lib/agent-sandbox.nix { inherit config lib pkgs; };
-      qmd = inputs.qmd.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      qmdForPi = pkgs.writeShellScriptBin "qmd" ''
-        # Pi does not export this to child processes unless it is set up front.
-        : "''${PI_CODING_AGENT_DIR:=${pi.configDir}}"
-        export QMD_CONFIG_DIR="$PI_CODING_AGENT_DIR/qmd"
-        export XDG_CACHE_HOME="$PI_CODING_AGENT_DIR/cache"
-        # SRT restricts Metal command queues. Use the CPU backend for local embeddings.
-        export GGML_METAL_DEVICES=0
-        # Select Pi's index even when the working tree has its own .qmd config.
-        exec ${lib.getExe qmd} --index pi-memory "$@"
-      '';
     in
     {
+      imports = [ ../../lib/pi-options.nix ];
+
       programs.pi-coding-agent = {
         enable = true;
         package = sandboxAgent {
           name = "pi";
-          writablePaths = [ pi.configDir ];
+          inherit (config.dotfiles.pi) environment;
+          writablePaths = [ pi.configDir ] ++ config.dotfiles.pi.writablePaths;
           # Gradle uses local UDP sockets to coordinate file locks.
           allowLocalBinding = true;
           # Ctrl+V image paste: NSPasteboard is unreachable without this Mach service.
@@ -40,8 +31,6 @@
             exec ${lib.getExe pkgs.pi-coding-agent} "$@"
           '';
         };
-        # Added to PATH outside the sandbox; the environment passes through.
-        extraPackages = [ qmdForPi ];
         mutableSettings = true;
         settings = {
           extensions = [
@@ -66,7 +55,6 @@
           };
           packages = [
             "npm:pi-fast@0.4.3"
-            "npm:pi-memory@0.4.2"
             "npm:pi-web-access@0.48.0"
           ];
         };
