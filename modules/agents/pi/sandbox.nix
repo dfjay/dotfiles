@@ -19,8 +19,13 @@
         writablePaths = [ pi.configDir ] ++ config.dotfiles.pi.writablePaths;
         # Gradle uses local UDP sockets to coordinate file locks.
         allowLocalBinding = true;
-        # Ctrl+V image paste: NSPasteboard is unreachable without this Mach service.
-        allowMachLookup = [ "com.apple.pasteboard.1" ];
+        allowMachLookup = [
+          # Ctrl+V image paste via NSPasteboard.
+          "com.apple.pasteboard.1"
+          # codesign needs certificate trust evaluation.
+          "com.apple.trustd"
+          "com.apple.trustd.agent"
+        ];
         launch = ''
           export PI_CLIPBOARD_OSC52=1
           exec ${lib.getExe pkgs.pi-coding-agent} "$@"

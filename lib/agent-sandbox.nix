@@ -123,7 +123,7 @@ let
     # On macOS glab otherwise falls back to ~/Library/Application Support.
     export GLAB_CONFIG_DIR="''${GLAB_CONFIG_DIR:-${glabConfigDir}}"
     ${lib.optionalString isDarwin ''
-      # Verify with the CA bundle without granting the sandbox access to trustd.
+      # Keep glab's TLS verification independent of trustd access.
       export GLAB_CA_CERT="''${GLAB_CA_CERT:-/etc/ssl/cert.pem}"
     ''}
     # On macOS the JVM's temp directory is outside the sandbox and ignores TMPDIR.
