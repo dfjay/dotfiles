@@ -12,10 +12,8 @@
       bundledExtensions = "${pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo/examples/extensions";
       longContextModels = [
         "gpt-6.3-astra"
-        "gpt-6.2-astra"
         "gpt-6.2-sol"
       ];
-      # ChatGPT sign-in advertises this maximum, not the API's 1.05M window.
       contextWindow = 872000;
       compactAt = 740000;
     in
@@ -59,7 +57,8 @@
 
       home.file."${pi.configDir}/web-search.json" = lib.mkIf pi.enable {
         source = json.generate "pi-web-search.json" {
-          provider = "exa";
+          provider = "openai";
+          openaiSearchModel = "gpt-6-luna";
           ssrf.trustEnvProxy = true;
         };
       };
