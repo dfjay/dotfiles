@@ -11,9 +11,30 @@
 
     let
       vim = config.programs.nvf.settings.vim;
+      filler-begone = pkgs.vimUtils.buildVimPlugin {
+        pname = "filler-begone.nvim";
+        version = inputs.filler-begone.lastModifiedDate;
+        src = inputs.filler-begone;
+        # Allow a small EOF margin in the plugin's pre-draw calculation, without a WinScrolled jump.
+        postPatch = ''
+          substituteInPlace lua/filler-begone.lua \
+            --replace-fail 'local win_height = math.min(vim.fn.winheight(win), line_count)' \
+            'local height = vim.fn.winheight(win)
+            local padding = math.min(vim.g.filler_begone_padding or 0, math.floor(height / 2))
+            local win_height = math.min(height - padding, line_count)'
+        '';
+      };
+      jb-nvim = pkgs.vimUtils.buildVimPlugin {
+        pname = "jb.nvim";
+        version = inputs.jb-nvim.lastModifiedDate;
+        src = inputs.jb-nvim;
+        checkInputs = [ pkgs.vimPlugins.lualine-nvim ];
+      };
     in
     {
       imports = [ inputs.nvf.homeModules.default ];
+
+      stylix.targets.nvf.enable = false;
 
       programs.nvf = {
         enable = true;
@@ -27,11 +48,38 @@
             shiftwidth = 2;
             tabstop = 2;
             scrolloff = 5;
+            mousescroll = "ver:1,hor:6";
+            cursorline = true;
+            cursorlineopt = "both";
+            cmdheight = 0;
+            laststatus = 3;
+            showmode = false;
+            showcmdloc = "statusline";
             # nvim-ufo folds by itself, so everything starts unfolded
             foldlevel = 99;
             foldlevelstart = 99;
             # "blank" would save the empty windows of the file tree and outline
             sessionoptions = "buffers,curdir,folds,tabpages,winsize,localoptions";
+          };
+
+          globals.filler_begone_padding = 5;
+          startPlugins = [
+            jb-nvim
+            filler-begone
+          ];
+          luaConfigRC.theme = inputs.nvf.lib.nvim.dag.entryBefore [ "pluginConfigs" "lazyConfigs" ] ''
+            vim.cmd.colorscheme("jb")
+          '';
+
+          highlight = {
+            TreesitterContext.link = "CursorLine";
+            RainbowDelimiterRed.fg = "#C08083";
+            RainbowDelimiterYellow.fg = "#BAA36B";
+            RainbowDelimiterBlue.fg = "#789CC7";
+            RainbowDelimiterOrange.fg = "#C28F6B";
+            RainbowDelimiterGreen.fg = "#86A77C";
+            RainbowDelimiterViolet.fg = "#A98AC4";
+            RainbowDelimiterCyan.fg = "#70ABA9";
           };
 
           autocmds = [
@@ -108,11 +156,28 @@
           treesitter.context = {
             enable = true;
             setupOpts = {
-              max_lines = 3;
+              mode = "topline";
+              max_lines = "10%";
+              min_window_height = 18;
+              separator = null;
               multiline_threshold = 1;
               trim_scope = "outer";
             };
           };
+
+          luaConfigRC.context-queries = inputs.nvf.lib.nvim.dag.entryAnywhere ''
+            -- Keep JSON keys, not anonymous objects inside arrays.
+            vim.treesitter.query.set("json", "context", "(pair) @context")
+
+            -- Preserve Nix bindings and lambdas, but skip a multiline argument list starting with a lone "{".
+            vim.treesitter.query.set("nix", "context", [[
+              ((function_expression
+                body: (_ (_) @context.end)) @context
+                (#not-lua-match? @context "^{%s*\n"))
+
+              (binding expression: (_ (_) @context.end)) @context
+            ]])
+          '';
 
           autocomplete.blink-cmp = {
             enable = true;
@@ -140,20 +205,65 @@
             # one session per branch, the branch-less one is the fallback
             setupOpts.use_git_branch = true;
           };
-          statusline.lualine.enable = true;
-          tabline.nvimBufferline.enable = true;
+          statusline.lualine = {
+            enable = true;
+            setupOpts = {
+              options = {
+                theme = "jb";
+                globalstatus = true;
+                section_separators = "";
+                component_separators = "";
+              };
+              sections = {
+                lualine_a = [ "mode" ];
+                lualine_b = [ "branch" ];
+                lualine_c = [
+                  {
+                    "@1" = "filename";
+                    path = 1; # relative to the working directory
+                    symbols = {
+                      modified = "●";
+                      readonly = "ro";
+                    };
+                  }
+                ];
+                lualine_x = [
+                  "%S" # pending keys, e.g. the first d in dd
+                  {
+                    "@1" = "diagnostics";
+                    sections = [
+                      "error"
+                      "warn"
+                    ];
+                  }
+                ];
+                lualine_y = [ "location" ];
+                lualine_z = [ ];
+              };
+            };
+          };
+          tabline.nvimBufferline = {
+            enable = true;
+            setupOpts.options = {
+              numbers = "none";
+              tab_size = 12;
+              always_show_bufferline = false;
+              show_close_icon = false;
+              buffer_close_icon = "×";
+              modified_icon = "●";
+              diagnostics_indicator = lib.generators.mkLuaInline ''
+                function(_, _, diagnostics)
+                  return diagnostics.error and ("  " .. diagnostics.error) or ""
+                end
+              '';
+            };
+          };
           treesitter.textobjects.enable = true;
 
           git = {
             git-conflict.enable = true;
             gitlinker-nvim.enable = true;
-            gitsigns = {
-              enable = true;
-              setupOpts = {
-                current_line_blame = true;
-                current_line_blame_opts.delay = 1000;
-              };
-            };
+            gitsigns.enable = true;
           };
 
           fzf-lua.enable = true;
@@ -179,6 +289,13 @@
             colorful-menu-nvim.enable = true;
             illuminate.enable = true;
             nvim-ufo.enable = true;
+            ui2 = {
+              enable = true;
+              setupOpts.msg = {
+                targets = "msg";
+                msg.timeout = 1800;
+              };
+            };
             # line length guide that shows up only when a line exceeds the limit
             smartcolumn = {
               enable = true;

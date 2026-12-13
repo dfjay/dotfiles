@@ -143,6 +143,22 @@
         "type": "github"
       }
     },
+    "filler-begone": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792619899,
+        "narHash": "sha256-SevB7jIouCtcuKDUat0oQf8oWMSfHG04j5jVdGlUAZ4=",
+        "owner": "saghen",
+        "repo": "filler-begone.nvim",
+        "rev": "0946377b673677d0f86a7e96a17e89f63a46096d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "saghen",
+        "repo": "filler-begone.nvim",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -322,6 +338,22 @@
         "owner": "nix-community",
         "ref": "release-26.11",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "jb-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796630729,
+        "narHash": "sha256-KUtv3xzMXz67Y5E2lP802nLH7Mkr3QJ6ie9H9bPhs1s=",
+        "owner": "nickkadutskyi",
+        "repo": "jb.nvim",
+        "rev": "908de45417ddf5e14b0a872a6ffbc4d940d48a74",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nickkadutskyi",
+        "repo": "jb.nvim",
         "type": "github"
       }
     },
@@ -577,11 +609,13 @@
         "claude-plugins-official": "claude-plugins-official",
         "colmena": "colmena",
         "disko": "disko",
+        "filler-begone": "filler-begone",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts",
         "go-modern-guidelines": "go-modern-guidelines",
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
+        "jb-nvim": "jb-nvim",
         "lanzaboote": "lanzaboote",
         "mattpocock-skills": "mattpocock-skills",
         "nix-darwin": "nix-darwin",

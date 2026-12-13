@@ -100,6 +100,16 @@
     };
 
     # Non-flake sources
+    filler-begone = {
+      url = "github:saghen/filler-begone.nvim";
+      flake = false;
+    };
+
+    jb-nvim = {
+      url = "github:nickkadutskyi/jb.nvim";
+      flake = false;
+    };
+
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;
