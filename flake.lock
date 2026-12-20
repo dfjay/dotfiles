@@ -591,11 +591,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797488582,
-        "narHash": "sha256-os/vrHkrBufWGXua+RSDWFkWNRLitbaryha+iive7DI=",
+        "lastModified": 1797776532,
+        "narHash": "sha256-VTqFs0os0gvfv8IK2whKUym5gJyPqjxbInS/U5s3RgM=",
         "owner": "dfjay",
         "repo": "princo",
-        "rev": "05b6510895af524204d8205b3ba2bafb4776c82f",
+        "rev": "f06879ec7d5da20aec8f03857f787e840d3f32ab",
         "type": "github"
       },
       "original": {

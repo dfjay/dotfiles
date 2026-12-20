@@ -30,6 +30,7 @@
         "${inputs.vpn}/princo.yaml"
       ];
       node = "ru";
+      frp.autoFirewall = true;
     };
 
     services.resolved.settings.Resolve.FallbackDNS = [

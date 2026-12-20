@@ -4,10 +4,12 @@ defaults:
   engine: sing-box
   acme_email: mail@dfjay.com
 
-  reality:
-    server_name: www.samsung.com
+  protocols:
+    reality:
+      server_name: www.samsung.com
+    hysteria2: { obfs: salamander }
 
-  egress: warp
+  exits: { default: warp }
 
   dns:
     servers:
@@ -25,19 +27,25 @@ defaults:
 nodes:
   us:
     ssh: us-vps
-    hysteria2: { obfs: salamander }
+    protocols:
+      hysteria2: {}
     warp: { endpoint: 162.159.192.1:2408 }
 
   nl:
     ssh: nl-vps
-    hysteria2: { obfs: salamander }
+    protocols:
+      hysteria2: {}
     warp: { endpoint: 162.159.192.1:2408 }
 
   ru:
     ssh: ru-vps
     tags: [domestic]
     ipv6: false
-    egress: direct
+    exits: { default: direct }
+    # NL and US initiate the connections. Only relays and monitor reports use them.
+    tunnels:
+      nl: { type: frp, listen_port: 7001 }
+      us: { type: frp, listen_port: 7002 }
     dns:
       servers:
         yandex: { address: 77.88.8.8 }
@@ -50,11 +58,11 @@ nodes:
 client:
   groups:
     select:
-      nodes: "!domestic"
-      relay: domestic
+      nodes: "!tag:domestic"
+      relay: tag:domestic
       default: first
     ru-select:
-      nodes: domestic
+      nodes: tag:domestic
       include_direct: true
       default: direct
       fallback: direct
@@ -89,7 +97,7 @@ subscription:
 
 monitor:
   notify:
-    ops: { type: telegram, via: "!domestic" }
+    ops: { type: telegram, via: "!tag:domestic" }
   reach:
-    - from: domestic
-    - { from: "!domestic", to: domestic }
+    - from: tag:domestic
+    - { from: "!tag:domestic", to: tag:domestic }
