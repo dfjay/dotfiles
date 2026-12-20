@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.go.includes = [ aspects.pi-options ];
   flake.aspects.go.homeManager =
     { pkgs, lib, ... }:
 
@@ -37,6 +40,11 @@
             };
           }
         )
+      ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "proxy.golang.org"
+        "sum.golang.org"
       ];
 
       programs.go = {

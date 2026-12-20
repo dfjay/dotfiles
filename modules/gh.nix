@@ -1,8 +1,18 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.gh.includes = [ aspects.pi-options ];
   flake.aspects.gh.homeManager =
     { ... }:
 
     {
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "github.com"
+        "api.github.com"
+        "raw.githubusercontent.com"
+        "codeload.github.com"
+      ];
+
       programs.gh = {
         enable = true;
 

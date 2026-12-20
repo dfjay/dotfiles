@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.nix.includes = [ aspects.pi-options ];
   flake.aspects.nix.darwin =
     { pkgs, ... }:
     {
@@ -46,6 +49,8 @@
           }
         )
       ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [ "cache.nixos.org" ];
 
       home.packages = with pkgs; [
         colmena

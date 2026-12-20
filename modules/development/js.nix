@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.js.includes = [ aspects.pi-options ];
   flake.aspects.js.homeManager =
     { pkgs, lib, ... }:
 
@@ -27,6 +30,8 @@
           }
         )
       ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [ "registry.npmjs.org" ];
 
       home.packages = with pkgs; [
         biome

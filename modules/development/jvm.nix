@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.jvm.includes = [ aspects.pi-options ];
   flake.aspects.jvm.homeManager =
     {
       pkgs,
@@ -70,6 +73,15 @@
             };
           }
         )
+      ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "repo.maven.apache.org"
+        "repo1.maven.org"
+        "plugins.gradle.org"
+        "plugins-artifacts.gradle.org"
+        "services.gradle.org"
+        "downloads.gradle.org"
       ];
 
       programs.java = {

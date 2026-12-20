@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.engram.includes = [ aspects.pi-options ];
   flake.aspects.engram.homeManager =
     {
       config,
@@ -34,8 +37,6 @@
       });
     in
     {
-      imports = [ ../../lib/pi-options.nix ];
-
       home.packages = [ engram ];
       home.activation.engramDataDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run ${pkgs.coreutils}/bin/install -d -m 0700 ${lib.escapeShellArg dataDir}
@@ -54,9 +55,13 @@
       programs.pi-coding-agent.settings.packages = lib.mkIf pi.enable (
         lib.mkAfter [ "npm:gentle-engram@0.8.0" ]
       );
-      dotfiles.pi = lib.mkIf pi.enable {
-        writablePaths = [ dataDir ];
-        environment = {
+
+      dotfiles.pi.sandbox = lib.mkIf pi.enable {
+        filesystem.allow = [ dataDir ];
+        # The session-owned server listens on an ephemeral loopback port.
+        # Linux has a private loopback; Seatbelt needs a localhost wildcard.
+        network.open_port = lib.optionals hostPlatform.isDarwin [ 0 ];
+        environment.set_vars = {
           ENGRAM_BIN = lib.getExe engram;
           ENGRAM_DATA_DIR = dataDir;
           ENGRAM_SERVER_MODE = "session-owned";

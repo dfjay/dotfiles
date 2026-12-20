@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.python.includes = [ aspects.pi-options ];
   flake.aspects.python.homeManager =
     { pkgs, lib, ... }:
 
@@ -23,6 +26,11 @@
             };
           }
         )
+      ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "pypi.org"
+        "files.pythonhosted.org"
       ];
 
       home.packages = with pkgs; [

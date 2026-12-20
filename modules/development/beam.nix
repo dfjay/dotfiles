@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.beam.includes = [ aspects.pi-options ];
   flake.aspects.beam.homeManager =
     { pkgs, lib, ... }:
 
@@ -16,6 +19,12 @@
             };
           }
         )
+      ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "hex.pm"
+        "repo.hex.pm"
+        "builds.hex.pm"
       ];
 
       home.packages =

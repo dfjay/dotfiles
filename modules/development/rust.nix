@@ -1,4 +1,7 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.rust.includes = [ aspects.pi-options ];
   flake.aspects.rust.homeManager =
     {
       config,
@@ -23,6 +26,12 @@
             };
           }
         )
+      ];
+
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "crates.io"
+        "index.crates.io"
+        "static.crates.io"
       ];
 
       programs.claude-code.settings.enabledPlugins."rust-analyzer-lsp@claude-plugins-nix" = true;
