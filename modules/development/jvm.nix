@@ -41,12 +41,6 @@
                   format.enable = false;
                 };
 
-                languages.scala = {
-                  enable = true;
-                  # Keep Neovim's shortmess F: otherwise ui2 shows file info in every language.
-                  fixShortmess = false;
-                };
-
                 # nvf only ships the deprecated fwcd server, so only its grammar is used
                 languages.kotlin = {
                   enable = true;
