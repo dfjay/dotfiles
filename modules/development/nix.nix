@@ -21,7 +21,7 @@
         };
       };
 
-      nix.settings.trusted-users = [ "@admin" ];
+      nix.settings.sandbox = "relaxed";
     };
 
   flake.aspects.nix.homeManager =
