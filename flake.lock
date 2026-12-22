@@ -167,11 +167,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1797825775,
-        "narHash": "sha256-jyWxfKEy76DB6YelLoBD+hHZllVOgApF6eOqzj9HMVQ=",
+        "lastModified": 1797912191,
+        "narHash": "sha256-fQ305eq+I0weFl89NoV/tWJy0DKZQMnoheQbXyGnSr4=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "4399af791cdd56a245a302d60b1f5b01ebba9876",
+        "rev": "7e3dc5542c76a778703fe7b71a7cd0016be40eaa",
         "type": "gitlab"
       },
       "original": {
@@ -307,11 +307,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797815796,
-        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
+        "lastModified": 1797895189,
+        "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
+        "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
         "type": "github"
       },
       "original": {
@@ -470,11 +470,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797886495,
-        "narHash": "sha256-BaTZOWHvbz8m818SLzCkSxjz+VVCP4Y5DvZOv/+z8eI=",
+        "lastModified": 1797914490,
+        "narHash": "sha256-GbZDlrLVx2CGGR0nHEQnmvNyUaRsY/o+zayfar6YGtk=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0308fc3442809dea35938fc1e3b6956bc854f33c",
+        "rev": "637e0f83e9bfa0e5c6bcc0caf15aa1d191ccd773",
         "type": "github"
       },
       "original": {
