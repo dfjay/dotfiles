@@ -19,6 +19,23 @@ upgrade *args:
     *) echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
   esac
 
+# Run nix or nh with the local private Git checkouts instead of the locked inputs
+[group('nix')]
+[positional-arguments]
+local +command:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  overrides=()
+  for input in vpn spectrum; do
+    if [[ ! -e "private/$input/.git" ]]; then
+      echo "Missing Git checkout: private/$input (see README.md)" >&2
+      exit 1
+    fi
+    repo=$(realpath "private/$input")
+    overrides+=(--override-input "$input" "$repo")
+  done
+  exec "$@" --no-write-lock-file "${overrides[@]}"
+
 # List all generations of the system profile
 [group('nix')]
 history:
