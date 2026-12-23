@@ -38,7 +38,7 @@
           ];
           prompts = [ ./prompts ];
           defaultThinkingLevel = "high";
-          tuiMode = "regular";
+          tuiMode = "fullscreen";
           # pi-fast reads this setting before reporting installs and updates.
           enableInstallTelemetry = false;
           terminal.showTerminalProgress = true;

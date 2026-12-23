@@ -50,7 +50,14 @@
         )
       ];
 
-      dotfiles.pi.sandbox.network.allow_domain = [ "cache.nixos.org" ];
+      dotfiles.pi.sandbox.network.allow_domain = [
+        "nixos.org"
+        "*.nixos.org"
+        "nix.dev"
+        "nix-darwin.github.io"
+        "determinate.systems"
+        "*.determinate.systems"
+      ];
 
       home.packages = with pkgs; [
         colmena
