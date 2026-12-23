@@ -4,7 +4,9 @@
   flake.aspects.beam.includes = [ aspects.pi-options ];
   flake.aspects.beam.homeManager =
     { pkgs, lib, ... }:
-
+    let
+      beam = pkgs.beam29Packages.overrideScope (_: prev: { elixir = prev.elixir_1_20; });
+    in
     {
       imports = [
         (
@@ -15,6 +17,12 @@
                 lsp.enable = true;
                 languages.elixir.enable = true;
                 languages.gleam.enable = true;
+
+                # nvf defaults to beamPackages; keep Mix and ElixirLS on the shell's OTP.
+                lsp.servers.elixir-ls.cmd = lib.mkForce [ (lib.getExe beam.elixir-ls) ];
+                formatter.conform-nvim.setupOpts.formatters.mix.command = lib.mkForce (
+                  lib.getExe' beam.elixir "mix"
+                );
               };
             };
           }
@@ -28,7 +36,7 @@
       ];
 
       home.packages =
-        (with pkgs.beam29Packages; [
+        (with beam; [
           elixir
           elixir-ls
           erlang
