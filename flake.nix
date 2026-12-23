@@ -21,12 +21,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    stylix = {
-      url = "github:nix-community/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -102,11 +96,6 @@
     # Non-flake sources
     filler-begone = {
       url = "github:saghen/filler-begone.nvim";
-      flake = false;
-    };
-
-    jb-nvim = {
-      url = "github:nickkadutskyi/jb.nvim";
       flake = false;
     };
 

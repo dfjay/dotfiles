@@ -59,8 +59,12 @@
               "session"
             ];
           };
+          theme.mode = "dark";
+          notification.background_opacity = 0.95;
+          osd.background_opacity = 0.95;
           wallpaper.directory = wallpapers;
           shell = {
+            font_family = "Inter";
             launch_apps_as_systemd_services = true;
             screenshot.directory = screenshots;
             window_switcher.mru = true;

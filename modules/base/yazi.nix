@@ -1,3 +1,5 @@
+{ colors, ... }:
+
 {
   flake.aspects.base.homeManager =
     { config, lib, ... }:
@@ -16,6 +18,32 @@
               use = "edit";
             }
           ];
+        };
+      };
+    };
+
+  flake.aspects.appearance.homeManager =
+    { config, lib, ... }:
+    lib.mkIf config.programs.yazi.enable {
+      programs.yazi.theme = {
+        mgr.border_style.fg = colors.border;
+        indicator = {
+          parent.bg = colors.selection;
+          current = {
+            bg = colors.selection;
+            bold = true;
+          };
+        };
+        mode = {
+          normal_main = {
+            fg = colors.background;
+            bg = colors.blue;
+            bold = true;
+          };
+          normal_alt = {
+            fg = colors.text;
+            bg = colors.selection;
+          };
         };
       };
     };

@@ -143,11 +143,6 @@
         };
       };
 
-      stylix.targets.librewolf.profileNames = [
-        "default"
-        "work"
-      ];
-
       home.packages =
         lib.optional pkgs.stdenv.hostPlatform.isDarwin librewolfWorkAppDarwin
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux librewolfWorkDesktopLinux;

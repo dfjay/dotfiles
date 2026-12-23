@@ -4,7 +4,7 @@
   flake.aspects.workstation.includes = with aspects; [
     base
     firewall
-    stylix
+    appearance
     agents
     development
     shell

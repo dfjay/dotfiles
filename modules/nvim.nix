@@ -25,17 +25,9 @@
             local win_height = math.min(height - padding, line_count)'
         '';
       };
-      jb-nvim = pkgs.vimUtils.buildVimPlugin {
-        pname = "jb.nvim";
-        version = inputs.jb-nvim.lastModifiedDate;
-        src = inputs.jb-nvim;
-        checkInputs = [ pkgs.vimPlugins.lualine-nvim ];
-      };
     in
     {
       imports = [ inputs.nvf.homeModules.default ];
-
-      stylix.targets.nvf.enable = false;
 
       programs.nvf = {
         enable = true;
@@ -65,22 +57,19 @@
 
           globals.filler_begone_padding = 5;
           startPlugins = [
-            jb-nvim
+            pkgs.vimPlugins.vague-nvim
             filler-begone
           ];
           luaConfigRC.theme = inputs.nvf.lib.nvim.dag.entryBefore [ "pluginConfigs" "lazyConfigs" ] ''
-            vim.cmd.colorscheme("jb")
+            vim.cmd.colorscheme("vague")
           '';
 
           highlight = {
             TreesitterContext.link = "CursorLine";
-            RainbowDelimiterRed.fg = "#C08083";
-            RainbowDelimiterYellow.fg = "#BAA36B";
-            RainbowDelimiterBlue.fg = "#789CC7";
-            RainbowDelimiterOrange.fg = "#C28F6B";
-            RainbowDelimiterGreen.fg = "#86A77C";
-            RainbowDelimiterViolet.fg = "#A98AC4";
-            RainbowDelimiterCyan.fg = "#70ABA9";
+
+            "@string.special.symbol.elixir".link = "@property";
+            "@constructor.gleam".link = "@constant";
+            "@constant.builtin.gleam".link = "@constructor.gleam"; # Ok, Error
           };
 
           autocmds = [
@@ -225,7 +214,7 @@
             enable = true;
             setupOpts = {
               options = {
-                theme = "jb";
+                theme = "auto";
                 globalstatus = true;
                 section_separators = "";
                 component_separators = "";
