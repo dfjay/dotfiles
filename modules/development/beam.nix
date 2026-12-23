@@ -38,7 +38,6 @@
       home.packages =
         (with beam; [
           elixir
-          elixir-ls
           erlang
           rebar3
         ])

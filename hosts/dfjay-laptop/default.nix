@@ -47,7 +47,6 @@ in
           caligula
           container
           gcx
-          gitlab-ci-ls
           glab
           k6
           protobuf

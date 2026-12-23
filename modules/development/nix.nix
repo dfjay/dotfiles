@@ -62,7 +62,6 @@
       home.packages = with pkgs; [
         colmena
         devenv
-        nixd
         nixfmt
         nixos-anywhere
       ];

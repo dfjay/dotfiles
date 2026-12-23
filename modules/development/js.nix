@@ -38,7 +38,6 @@
         bun
         nodejs_26
         npm-check-updates
-        svelte-language-server
         tsx
         typescript-language-server
       ];

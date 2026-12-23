@@ -13,7 +13,6 @@
         foundry
         solc
         slither-analyzer
-        solidity-lsp
 
         solana-cli
         anchor

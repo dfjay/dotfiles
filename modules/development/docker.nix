@@ -40,19 +40,14 @@
         )
       ];
 
-      home.packages =
-        (with pkgs; [
-          dockerfile-language-server
-          docker-compose-language-service
-        ])
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
-          with pkgs;
-          [
-            docker
-            docker-credential-helpers
-            dive
-          ]
-        );
+      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
+        with pkgs;
+        [
+          docker
+          docker-credential-helpers
+          dive
+        ]
+      );
 
       services.colima = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         enable = true;
