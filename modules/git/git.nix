@@ -1,4 +1,11 @@
+{ aspects, ... }:
+
 {
+  flake.aspects.git-tools.includes = [
+    aspects.git
+    aspects.pi-options
+  ];
+
   flake.aspects.git.homeManager =
     {
       pkgs,
@@ -73,9 +80,7 @@
       programs.delta = {
         enable = true;
         enableGitIntegration = true;
-        options = {
-          navigate = true;
-        };
+        options.navigate = true;
       };
     };
 }

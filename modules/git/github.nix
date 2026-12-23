@@ -1,8 +1,5 @@
-{ aspects, ... }:
-
 {
-  flake.aspects.gh.includes = [ aspects.pi-options ];
-  flake.aspects.gh.homeManager =
+  flake.aspects.git-tools.homeManager =
     {
       config,
       lib,

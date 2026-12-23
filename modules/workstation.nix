@@ -9,11 +9,9 @@
     development
     shell
     fd
-    gh
     ghostty
-    git
+    git-tools
     gpg
-    lazygit
     librewolf
     nix-index
     nvim

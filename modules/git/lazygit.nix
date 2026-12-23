@@ -1,5 +1,5 @@
 {
-  flake.aspects.lazygit.homeManager =
+  flake.aspects.git-tools.homeManager =
     { ... }:
 
     {
