@@ -2,32 +2,21 @@
 
 {
   flake.aspects.rust.includes = [ aspects.pi-options ];
+  flake.aspects.rust.nvf =
+    { lib, homeProfile, ... }:
+    {
+      # Use the profile's rust-overlay toolchain in Home Manager. Standalone
+      # nvf can use its own rust-analyzer preset.
+      _module.args.homeProfile = lib.mkDefault null;
+      vim.languages.rust.enable = true;
+      vim.lsp.servers.rust-analyzer.cmd = lib.mkIf (homeProfile != null) (
+        lib.mkForce [ "${homeProfile}/bin/rust-analyzer" ]
+      );
+    };
+
   flake.aspects.rust.homeManager =
+    { pkgs, ... }:
     {
-      config,
-      pkgs,
-      lib,
-      ...
-    }:
-
-    {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.rust.enable = true;
-                lsp.servers.rust-analyzer.cmd = lib.mkForce [
-                  "${config.home.profileDirectory}/bin/rust-analyzer"
-                ];
-              };
-            };
-          }
-        )
-      ];
-
       dotfiles.pi.sandbox.network.allow_domain = [
         "crates.io"
         "index.crates.io"

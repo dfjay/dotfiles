@@ -2,32 +2,19 @@
 
 {
   flake.aspects.python.includes = [ aspects.pi-options ];
+  flake.aspects.python.nvf.vim.languages.python = {
+    enable = true;
+    lsp.servers = [
+      "basedpyright"
+      "ruff"
+    ];
+    format.type = [ "ruff" ];
+    extraDiagnostics.enable = false;
+  };
+
   flake.aspects.python.homeManager =
     { pkgs, lib, ... }:
-
     {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.python = {
-                  enable = true;
-                  lsp.servers = [
-                    "basedpyright"
-                    "ruff"
-                  ];
-                  format.type = [ "ruff" ];
-                  extraDiagnostics.enable = false;
-                };
-              };
-            };
-          }
-        )
-      ];
-
       dotfiles.pi.sandbox.network.allow_domain = [
         "pypi.org"
         "files.pythonhosted.org"

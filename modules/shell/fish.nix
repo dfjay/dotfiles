@@ -30,71 +30,56 @@
       environment.shells = [ pkgs.fish ];
     };
 
-  flake.aspects.fish.homeManager =
-    { lib, ... }:
-    {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.fish.enable = true;
-              };
-            };
-          }
-        )
-      ];
+  flake.aspects.fish.nvf.vim.languages.fish.enable = true;
 
-      programs.fish = {
-        enable = true;
+  flake.aspects.fish.homeManager = {
 
-        interactiveShellInit = ''
-          set fish_greeting
-        '';
+    programs.fish = {
+      enable = true;
 
-        functions = {
-          mkcd = {
-            description = "Create a directory and cd into it";
-            body = "mkdir -p $argv[1]; and cd $argv[1]";
-          };
-        };
+      interactiveShellInit = ''
+        set fish_greeting
+      '';
 
-        shellAliases = {
-          edit = "sudo -e";
-        };
-
-        shellAbbrs = {
-          g = "git";
-          gst = "git status";
-          gss = "git status -s";
-          gd = "git diff";
-          gds = "git diff --staged";
-          ga = "git add";
-          gaa = "git add --all";
-          gco = "git checkout";
-          gcb = "git checkout -b";
-          gc = "git commit -v";
-          gcm = "git commit -m";
-          gca = "git commit --amend";
-          gp = "git push";
-          gpf = "git push --force-with-lease";
-          gl = "git pull";
-          gb = "git branch";
-          gba = "git branch -a";
-          glog = "git log --oneline --decorate --graph";
-          grb = "git rebase";
-          grbi = "git rebase -i";
-          grbc = "git rebase --continue";
-          gsta = "git stash";
-          gstp = "git stash pop";
-
-          nrs = "nh os switch";
-          nds = "nh darwin switch";
-          nsp = "nh search";
-          nso = "nh search options";
+      functions = {
+        mkcd = {
+          description = "Create a directory and cd into it";
+          body = "mkdir -p $argv[1]; and cd $argv[1]";
         };
       };
+
+      shellAliases.edit = "sudo -e";
+
+      shellAbbrs = {
+        g = "git";
+        gst = "git status";
+        gss = "git status -s";
+        gd = "git diff";
+        gds = "git diff --staged";
+        ga = "git add";
+        gaa = "git add --all";
+        gco = "git checkout";
+        gcb = "git checkout -b";
+        gc = "git commit -v";
+        gcm = "git commit -m";
+        gca = "git commit --amend";
+        gp = "git push";
+        gpf = "git push --force-with-lease";
+        gl = "git pull";
+        gb = "git branch";
+        gba = "git branch -a";
+        glog = "git log --oneline --decorate --graph";
+        grb = "git rebase";
+        grbi = "git rebase -i";
+        grbc = "git rebase --continue";
+        gsta = "git stash";
+        gstp = "git stash pop";
+
+        nrs = "nh os switch";
+        nds = "nh darwin switch";
+        nsp = "nh search";
+        nso = "nh search options";
+      };
     };
+  };
 }

@@ -1,13 +1,18 @@
-{ aspects, ... }:
+{
+  aspects,
+  postEditHook,
+  ...
+}:
 
 {
   flake.aspects.go.includes = [ aspects.pi-options ];
+  flake.aspects.go.nvf.vim.languages.go.enable = true;
+
   flake.aspects.go.homeManager =
     { pkgs, lib, ... }:
-
     {
       imports = [
-        (import ../../lib/post-edit-hook.nix {
+        (postEditHook {
           extensions = [ "go" ];
           statusMessage = "Go: format + vet...";
           format = ''
@@ -29,17 +34,6 @@
             ${lib.getExe pkgs.go} vet ./... 2>&1 | sed -n '1,20p'
           '';
         })
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.go.enable = true;
-              };
-            };
-          }
-        )
       ];
 
       dotfiles.pi.sandbox.network.allow_domain = [
@@ -47,9 +41,7 @@
         "sum.golang.org"
       ];
 
-      programs.go = {
-        enable = true;
-      };
+      programs.go.enable = true;
 
       home.packages = with pkgs; [
         delve

@@ -6,6 +6,7 @@ let
     "nixos"
     "darwin"
     "homeManager"
+    "nvf"
   ];
 
   aspectRef = lib.mkOptionType {
@@ -23,10 +24,22 @@ let
       lib.concatMap (expand next) aspect.includes ++ [ aspect.name ]
     );
 
+  # Forward only local settings: Home Manager already follows the includes graph.
+  # A language aspect can also be used without importing the editor.
+  forwardNvf = module: { options, ... }: {
+    config = lib.optionalAttrs (options.programs ? nvf) {
+      programs.nvf.settings.imports = [ module ];
+    };
+  };
+
   modulesFor =
     class:
     let
-      provides = name: aspects.${name}.${class} != null;
+      own =
+        aspect:
+        lib.optional (aspect.${class} != null) aspect.${class}
+        ++ lib.optional (class == "homeManager" && aspect.nvf != null) (forwardNvf aspect.nvf);
+      provides = name: own aspects.${name} != [ ];
       available = lib.filterAttrs (_: aspect: lib.any provides aspect.members) aspects;
     in
     lib.mapAttrs (name: aspect: {
@@ -36,7 +49,7 @@ let
         map (child: config.flake.modules.${class}.${child.name}) (
           lib.filter (child: available ? ${child.name}) aspect.includes
         )
-        ++ lib.optional (provides name) aspects.${name}.${class};
+        ++ own aspect;
     }) available;
 in
 {

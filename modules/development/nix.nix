@@ -1,4 +1,8 @@
-{ aspects, ... }:
+{
+  aspects,
+  postEditHook,
+  ...
+}:
 
 {
   flake.aspects.nix.includes = [ aspects.pi-options ];
@@ -24,30 +28,20 @@
       nix.settings.sandbox = "relaxed";
     };
 
+  flake.aspects.nix.nvf.vim.languages.nix = {
+    lsp.servers = [ "nixd" ];
+    format.type = [ "nixfmt" ];
+  };
+
   flake.aspects.nix.homeManager =
     { pkgs, lib, ... }:
-
     {
       imports = [
-        (import ../../lib/post-edit-hook.nix {
+        (postEditHook {
           extensions = [ "nix" ];
           statusMessage = "Nix: format...";
           format = ''${lib.getExe pkgs.nixfmt} "$file"'';
         })
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.nix = {
-                  lsp.servers = [ "nixd" ];
-                  format.type = [ "nixfmt" ];
-                };
-              };
-            };
-          }
-        )
       ];
 
       dotfiles.pi.sandbox.network.allow_domain = [
@@ -72,6 +66,5 @@
           ".nix" = "nix";
         };
       };
-
     };
 }

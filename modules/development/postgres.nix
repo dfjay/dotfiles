@@ -1,4 +1,10 @@
 {
+  flake.aspects.postgres.nvf.vim.languages.sql = {
+    enable = true;
+    format.enable = false;
+    extraDiagnostics.enable = false;
+  };
+
   flake.aspects.postgres.homeManager =
     {
       config,
@@ -25,24 +31,6 @@
         "${s.host}:${toString s.port}:${s.dbname}:${s.user}:${config.sops.placeholder.${s.passwordSecret}}";
     in
     {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.sql = {
-                  enable = true;
-                  format.enable = false;
-                  extraDiagnostics.enable = false;
-                };
-              };
-            };
-          }
-        )
-      ];
-
       options.postgres.services = lib.mkOption {
         default = { };
         description = ''

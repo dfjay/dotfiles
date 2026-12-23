@@ -1,24 +1,11 @@
 { colors, ... }:
 
 {
+  flake.aspects.k8s.nvf.vim.languages.helm.enable = true;
+
   flake.aspects.k8s.homeManager =
-    { pkgs, lib, ... }:
-
+    { pkgs, ... }:
     {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.helm.enable = true;
-              };
-            };
-          }
-        )
-      ];
-
       home.packages = with pkgs; [
         k3d
         kubectl
@@ -27,9 +14,7 @@
         kubernetes-helm
       ];
 
-      programs.k9s = {
-        enable = true;
-      };
+      programs.k9s.enable = true;
     };
 
   flake.aspects.appearance.homeManager =

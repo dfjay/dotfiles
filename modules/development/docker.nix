@@ -23,23 +23,11 @@
       };
     };
 
+  flake.aspects.docker.nvf.vim.languages.docker.enable = true;
+
   flake.aspects.docker.homeManager =
     { pkgs, lib, ... }:
     {
-      imports = [
-        (
-          { options, ... }:
-          {
-            config = lib.optionalAttrs (options.programs ? nvf) {
-              programs.nvf.settings.vim = {
-                lsp.enable = true;
-                languages.docker.enable = true;
-              };
-            };
-          }
-        )
-      ];
-
       home.packages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
         with pkgs;
         [
