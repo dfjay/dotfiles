@@ -16,6 +16,7 @@ in
     aerospace
     macos
     smudge
+    blender
     idea
     ollama
     games
