@@ -1,10 +1,5 @@
 {
-  flake.aspects.base.homeManager =
-    { ... }:
-
-    {
-      programs.ripgrep = {
-        enable = true;
-      };
-    };
+  flake.aspects.base.homeManager = {
+    programs.ripgrep.enable = true;
+  };
 }

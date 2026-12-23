@@ -54,14 +54,22 @@ let
 
   homeDirectory = if isDarwin then "/Users/${user}" else "/home/${user}";
 
-  homeManagerModule = {
-    home-manager.backupFileExtension = "backup";
-    home-manager.useGlobalPkgs = true;
-    home-manager.useUserPackages = true;
-    home-manager.extraSpecialArgs = specialArgs;
-    home-manager.users.${user} =
-      { ... }:
-      {
+  commonModule = {
+    nixpkgs = {
+      config.allowUnfree = true;
+      inherit overlays;
+    };
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+
+    home-manager = {
+      backupFileExtension = "backup";
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      extraSpecialArgs = specialArgs;
+      users.${user} = {
         imports = modulesFor "homeManager";
         home = {
           username = user;
@@ -69,13 +77,12 @@ let
           stateVersion = homeStateVersion;
         };
       };
+    };
   };
 
   nixosModules = [
     {
       system.stateVersion = hostCfg.nixosStateVersion;
-      nixpkgs.config.allowUnfree = true;
-      nixpkgs.overlays = overlays;
 
       nix = {
         channel.enable = false;
@@ -83,10 +90,6 @@ let
           auto-optimise-store = true;
           min-free = "1G";
           max-free = "5G";
-          experimental-features = [
-            "nix-command"
-            "flakes"
-          ];
         };
       };
     }
@@ -94,7 +97,7 @@ let
     inputs.preservation.nixosModules.preservation
     inputs.lanzaboote.nixosModules.lanzaboote
     home-manager.nixosModules.home-manager
-    homeManagerModule
+    commonModule
   ]
   ++ modulesFor "nixos";
 
@@ -104,8 +107,6 @@ let
       system.stateVersion = hostCfg.darwinStateVersion;
       system.primaryUser = user;
       nixpkgs.hostPlatform = system;
-      nixpkgs.config.allowUnfree = true;
-      nixpkgs.overlays = overlays;
       users.users.${user} = {
         name = user;
         home = homeDirectory;
@@ -115,16 +116,9 @@ let
         touchIdAuth = true;
         reattach = true;
       };
-
-      nix = {
-        settings.experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
-      };
     }
     home-manager.darwinModules.home-manager
-    homeManagerModule
+    commonModule
   ]
   ++ modulesFor "darwin";
 

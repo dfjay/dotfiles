@@ -1,9 +1,5 @@
 {
-  flake.aspects.nushell.homeManager =
-    { ... }:
-    {
-      programs.nushell = {
-        enable = true;
-      };
-    };
+  flake.aspects.nushell.homeManager = {
+    programs.nushell.enable = true;
+  };
 }

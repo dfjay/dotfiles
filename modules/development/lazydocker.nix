@@ -1,10 +1,5 @@
 {
-  flake.aspects.lazydocker.homeManager =
-    { ... }:
-
-    {
-      programs.lazydocker = {
-        enable = true;
-      };
-    };
+  flake.aspects.lazydocker.homeManager = {
+    programs.lazydocker.enable = true;
+  };
 }

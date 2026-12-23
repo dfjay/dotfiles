@@ -15,9 +15,7 @@
       ];
     };
 
-  flake.aspects.tailscale.darwin =
-    { ... }:
-    {
-      homebrew.casks = [ "tailscale-app" ];
-    };
+  flake.aspects.tailscale.darwin = {
+    homebrew.casks = [ "tailscale-app" ];
+  };
 }

@@ -1,14 +1,7 @@
 {
-  flake.aspects.base.homeManager =
-    { ... }:
+  flake.aspects.base.homeManager = {
+    programs.btop.enable = true;
 
-    {
-      programs.btop = {
-        enable = true;
-      };
-
-      home.shellAliases = {
-        top = "btop";
-      };
-    };
+    home.shellAliases.top = "btop";
+  };
 }

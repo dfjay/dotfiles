@@ -1,8 +1,5 @@
 {
-  flake.aspects.terminfo.nixos =
-    { ... }:
-
-    {
-      environment.enableAllTerminfo = true;
-    };
+  flake.aspects.terminfo.nixos = {
+    environment.enableAllTerminfo = true;
+  };
 }

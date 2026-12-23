@@ -1,8 +1,5 @@
 {
-  flake.aspects.tealdeer.homeManager =
-    { ... }:
-
-    {
-      programs.tealdeer.enable = true;
-    };
+  flake.aspects.tealdeer.homeManager = {
+    programs.tealdeer.enable = true;
+  };
 }
