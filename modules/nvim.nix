@@ -11,6 +11,7 @@
 
     let
       vim = config.programs.nvf.settings.vim;
+      neoTreeWidth = "math.max(30, math.min(40, math.floor(vim.o.columns * 0.2)))";
       filler-begone = pkgs.vimUtils.buildVimPlugin {
         pname = "filler-begone.nvim";
         version = inputs.filler-begone.lastModifiedDate;
@@ -122,6 +123,21 @@
                 end
               '';
               desc = "Open files where they were left";
+            }
+            {
+              event = [ "VimResized" ];
+              callback = lib.generators.mkLuaInline ''
+                function()
+                  local width = ${neoTreeWidth}
+                  for _, win in ipairs(vim.api.nvim_list_wins()) do
+                    local buf = vim.api.nvim_win_get_buf(win)
+                    if vim.b[buf].neo_tree_position == "right" then
+                      vim.api.nvim_win_set_width(win, width)
+                    end
+                  end
+                end
+              '';
+              desc = "Resize the Neo-tree sidebar with the terminal";
             }
           ];
 
@@ -275,7 +291,10 @@
           filetree.neo-tree = {
             enable = true;
             setupOpts = {
-              window.position = "right";
+              window = {
+                position = "right";
+                width = lib.generators.mkLuaInline "function() return ${neoTreeWidth} end";
+              };
               auto_clean_after_session_restore = true;
               filesystem = {
                 follow_current_file.enabled = true;
@@ -284,27 +303,23 @@
             };
           };
 
+          # nvf's ui2 defaults still pass msg.msg.timeout and msg.cmd.height, removed in 0.13.
+          luaConfigRC.ui2 = inputs.nvf.lib.nvim.dag.entryAnywhere ''
+            vim.opt.messagesopt:append("timeout:1800")
+            require("vim._core.ui2").enable({ msg = { targets = "msg" } })
+          '';
+
           ui = {
             borders.enable = true;
             colorful-menu-nvim.enable = true;
             illuminate.enable = true;
             nvim-ufo.enable = true;
-            ui2 = {
-              enable = true;
-              setupOpts.msg = {
-                targets = "msg";
-                msg.timeout = 1800;
-              };
-            };
             # line length guide that shows up only when a line exceeds the limit
             smartcolumn = {
               enable = true;
               setupOpts = {
                 colorcolumn = "100";
-                custom_colorcolumn = {
-                  python = "88";
-                  scala = "80";
-                };
+                custom_colorcolumn.python = "88";
               };
             };
           };
