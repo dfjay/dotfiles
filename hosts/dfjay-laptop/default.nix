@@ -24,7 +24,12 @@ in
   ];
 
   config =
-    { pkgs, username, ... }:
+    {
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
     {
       imports = [ (spectrum.darwinModule or { }) ];
 
@@ -55,64 +60,28 @@ in
       services.aerospace.settings = {
         on-window-detected = [
           {
-            "if".app-id = "com.mitchellh.ghostty";
-            check-further-callbacks = true;
-            run = "layout floating";
-          }
-          {
-            "if".app-id = "org.torproject.torbrowser";
+            "if" = "test %{app-bundle-id} = org.torproject.torbrowser";
             check-further-callbacks = true;
             run = "layout floating";
           }
         ];
 
-        workspace-to-monitor-force-assignment = {
-          "1" = [
+        workspace-to-monitor-force-assignment =
+          lib.genAttrs [ "1" "2" "3" "4" ] (_: [
             "DELL U4025QW"
             "built-in"
             "main"
-          ];
-          "2" = [
-            "DELL U4025QW"
-            "built-in"
-            "main"
-          ];
-          "3" = [
-            "DELL U4025QW"
-            "built-in"
-            "main"
-          ];
-          "4" = [
-            "DELL U4025QW"
-            "built-in"
-            "main"
-          ];
-          "5" = [
+          ])
+          // lib.genAttrs [ "5" "6" "7" ] (_: [
             "DELL U4025QW"
             "DELL U2725QE"
             "main"
-          ];
-          "6" = [
-            "DELL U4025QW"
-            "DELL U2725QE"
-            "main"
-          ];
-          "7" = [
-            "DELL U4025QW"
-            "DELL U2725QE"
-            "main"
-          ];
-          "8" = [
+          ])
+          // lib.genAttrs [ "8" "9" ] (_: [
             "SU13TO"
             "DELL U2725QE"
             "built-in"
-          ];
-          "9" = [
-            "SU13TO"
-            "DELL U2725QE"
-            "built-in"
-          ];
-        };
+          ]);
       };
 
       environment.variables.EDITOR = "nvim";
