@@ -21,6 +21,7 @@ in
     ollama
     games
     rclone
+    rex
     web3
   ];
 

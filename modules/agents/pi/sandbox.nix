@@ -31,6 +31,7 @@
           ];
           gpg = lib.mkDefault [ "signing" ];
           engram = lib.mkDefault [ "session" ];
+          rex = lib.mkDefault [ "control" ];
         };
 
         dotfiles.pi.sandbox = {
