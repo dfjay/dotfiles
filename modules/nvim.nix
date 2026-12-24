@@ -72,11 +72,36 @@
 
         globals.filler_begone_padding = 5;
         startPlugins = [
-          pkgs.vimPlugins.vague-nvim
+          pkgs.vimPlugins.github-nvim-theme
           filler-begone
         ];
         luaConfigRC.theme = lib.nvim.dag.entryBefore [ "pluginConfigs" "lazyConfigs" ] ''
-          vim.cmd.colorscheme("vague")
+          require("github-theme").setup({
+            specs = {
+              github_dark_default = {
+                -- Use GitHub's function purple instead of diagnostic-like red.
+                syntax = {
+                  keyword = "syntax.func",
+                  conditional = "syntax.func",
+                  statement = "syntax.func",
+                  preproc = "syntax.func",
+                  builtin1 = "syntax.func",
+                },
+              },
+            },
+            groups = {
+              github_dark_default = {
+                RainbowDelimiterRed = { fg = "palette.pink.bright" },
+                RainbowDelimiterYellow = { fg = "palette.yellow.bright" },
+                RainbowDelimiterBlue = { fg = "palette.blue.bright" },
+                RainbowDelimiterOrange = { fg = "palette.orange" },
+                RainbowDelimiterGreen = { fg = "palette.green.bright" },
+                RainbowDelimiterViolet = { fg = "palette.magenta.bright" },
+                RainbowDelimiterCyan = { fg = "palette.cyan" },
+              },
+            },
+          })
+          vim.cmd.colorscheme("github_dark_default")
         '';
 
         highlight = {

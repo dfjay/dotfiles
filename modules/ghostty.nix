@@ -5,7 +5,7 @@
       programs.ghostty = {
         enable = true;
         settings = {
-          theme = "Vague";
+          theme = "GitHub Dark Default";
           font-family = [
             "JetBrainsMono Nerd Font"
             "Noto Color Emoji"

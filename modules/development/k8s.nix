@@ -21,8 +21,8 @@
     { config, lib, ... }:
     lib.mkIf config.programs.k9s.enable {
       programs.k9s = {
-        settings.k9s.ui.skin = "vague";
-        skins.vague.k9s = {
+        settings.k9s.ui.skin = "github-dark-default";
+        skins.github-dark-default.k9s = {
           body = {
             fgColor = colors.text;
             bgColor = "default";

@@ -11,17 +11,17 @@ let
 in
 {
   _module.args.colors = {
-    background = "#141415";
-    text = "#cdcdcd";
-    border = "#606079";
-    selection = "#333738";
-    blue = "#8ba9c1";
-    orange = "#e8b589";
-    yellow = "#f3be7c";
-    muted = "#90a0b5";
+    background = "#0d1117";
+    text = "#e6edf3";
+    border = "#484f58";
+    selection = "#17335a";
+    blue = "#58a6ff";
+    orange = "#ffa657";
+    yellow = "#e3b341";
+    muted = "#8b949e";
     white = "#ffffff";
-    green = "#7fa563";
-    red = "#d8647e";
+    green = "#3fb950";
+    red = "#f85149";
   };
 
   flake.aspects.appearance.darwin = fonts;
