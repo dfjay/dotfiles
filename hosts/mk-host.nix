@@ -123,10 +123,9 @@ let
   ++ modulesFor "darwin";
 
   # Check every included aspect, not just the role selected by the host.
-  members = lib.unique (lib.concatMap (aspect: aspect.members) selected);
   inert = lib.filter (
     name: !(flakeModules.${systemClass} ? ${name}) && !(flakeModules.homeManager ? ${name})
-  ) members;
+  ) hostCfg.members;
 
   modules =
     lib.throwIf (inert != [ ])

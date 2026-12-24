@@ -18,7 +18,15 @@ let
   selfManaged = lib.filter isSelfManaged subdirs;
 
   hosts = lib.genAttrs (lib.filter (name: !isSelfManaged name) subdirs) (
-    name: (import (./. + "/${name}") { inherit inputs aspects; }) // { host = name; }
+    name:
+    let
+      cfg = import (./. + "/${name}") { inherit inputs aspects; };
+    in
+    cfg
+    // {
+      host = name;
+      members = lib.unique (lib.concatMap (aspect: aspect.members) (cfg.aspects or [ ]));
+    }
   );
 
   colmenaHosts = lib.filterAttrs (_: hostCfg: hostCfg ? colmena) hosts;
@@ -26,6 +34,22 @@ in
 {
   imports =
     map (name: ./. + "/${name}/flake-module.nix") selfManaged ++ lib.mapAttrsToList (_: mkHost) hosts;
+
+  flake.inventory = lib.mapAttrs (
+    name: host:
+    let
+      systems =
+        if lib.hasSuffix "-darwin" host.system then
+          config.flake.darwinConfigurations
+        else
+          config.flake.nixosConfigurations;
+      home = systems.${name}.config.home-manager.users.${host.user};
+    in
+    {
+      aspects = host.members;
+      sandbox = if lib.elem "pi" host.members then home.dotfiles.pi.inventory else { };
+    }
+  ) hosts;
 
   flake.colmena =
     let
