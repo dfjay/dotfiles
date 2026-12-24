@@ -24,7 +24,10 @@
       };
     };
 
-  flake.aspects.pi.includes = [ aspects.pi-options ];
+  flake.aspects.pi.includes = [
+    aspects.pi-options
+    aspects.sandbox
+  ];
   flake.aspects.pi.homeManager =
     {
       config,

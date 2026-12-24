@@ -34,7 +34,13 @@ let
         aspect:
         lib.optional (aspect.${class} != null) aspect.${class}
         ++ lib.concatMap (
-          source: lib.optional (aspect.${source} != null) (forwards.${source} aspect.${source})
+          source:
+          lib.optional (aspect.${source} != null) (
+            forwards.${source} {
+              inherit (aspect) name;
+              module = aspect.${source};
+            }
+          )
         ) (builtins.attrNames forwards);
       provides = name: own aspects.${name} != [ ];
       available = lib.filterAttrs (_: aspect: lib.any provides aspect.members) aspects;
@@ -55,7 +61,7 @@ in
     mkOption {
       type = types.attrsOf (types.functionTo types.deferredModule);
       default = { };
-      description = "Adapters from additional aspect classes to ${target} modules, keyed by source class.";
+      description = "Adapters from { name, module } to ${target} modules, keyed by source class.";
     }
   );
 
