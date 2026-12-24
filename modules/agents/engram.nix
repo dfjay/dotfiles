@@ -7,13 +7,13 @@ let
       inherit (pkgs.stdenvNoCC) hostPlatform;
       inherit (hostPlatform.go) GOOS GOARCH;
       hashes = {
-        aarch64-darwin = "sha256-+W4I249HyknrwDTrow5GjbgetW35j5vyGnM2a1EGleQ=";
-        x86_64-linux = "sha256-jbnV2xwVdLi4MKrE/76GwCQBSu1rmj8EBqwzYaFSzfA=";
+        aarch64-darwin = "sha256-FaSPV1luezHUCcfg9Kc+RC7oju4Yu4sW6uJqXG3RXuA=";
+        x86_64-linux = "sha256-quo4PQyZ58E0cYx5Mmx0iJFnLROHtuQsHkKe0Aqj65g=";
       };
     in
     pkgs.stdenvNoCC.mkDerivation (final: {
       pname = "engram";
-      version = "3.7.2";
+      version = "3.9.0";
       src = pkgs.fetchurl {
         url = "https://github.com/Gentleman-Programming/engram/releases/download/v${final.version}/engram_${final.version}_${GOOS}_${GOARCH}.tar.gz";
         hash = hashes.${hostPlatform.system};
@@ -82,6 +82,6 @@ in
       # Pi uses the native tools instead of a second MCP connection.
       programs.pi-coding-agent.settings.packages = lib.mkIf (
         pi.enable && lib.elem "session" (config.dotfiles.pi.integrations.engram or [ ])
-      ) (lib.mkAfter [ "npm:gentle-engram@0.8.0" ]);
+      ) (lib.mkAfter [ "npm:gentle-engram@0.10.0" ]);
     };
 }

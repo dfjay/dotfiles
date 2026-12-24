@@ -49,8 +49,8 @@
             cacheMisses = true;
           };
           packages = [
-            "npm:pi-fast@0.4.4"
-            "npm:pi-web-access@0.48.0"
+            "npm:pi-fast@0.4.5"
+            "npm:pi-web-access@0.49.0"
           ];
         };
       };
