@@ -1,11 +1,15 @@
-{
-  aspects,
-  postEditHook,
-  ...
-}:
+{ postEditHook, ... }:
 
 {
-  flake.aspects.nix.includes = [ aspects.pi-options ];
+  flake.aspects.nix.sandbox.domains = [
+    "nixos.org"
+    "*.nixos.org"
+    "nix.dev"
+    "nix-darwin.github.io"
+    "determinate.systems"
+    "*.determinate.systems"
+  ];
+
   flake.aspects.nix.darwin =
     { pkgs, ... }:
     {
@@ -42,15 +46,6 @@
           statusMessage = "Nix: format...";
           format = ''${lib.getExe pkgs.nixfmt} "$file"'';
         })
-      ];
-
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "nixos.org"
-        "*.nixos.org"
-        "nix.dev"
-        "nix-darwin.github.io"
-        "determinate.systems"
-        "*.determinate.systems"
       ];
 
       home.packages = with pkgs; [

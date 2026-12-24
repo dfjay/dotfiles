@@ -1,9 +1,13 @@
-{ aspects, ... }:
 let
   beamFor = pkgs: pkgs.beam29Packages.overrideScope (_: prev: { elixir = prev.elixir_1_20; });
 in
 {
-  flake.aspects.beam.includes = [ aspects.pi-options ];
+  flake.aspects.beam.sandbox.domains = [
+    "hex.pm"
+    "repo.hex.pm"
+    "builds.hex.pm"
+  ];
+
   flake.aspects.beam.nvf =
     { lib, pkgs, ... }:
     let
@@ -25,12 +29,6 @@ in
   flake.aspects.beam.homeManager =
     { pkgs, ... }:
     {
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "hex.pm"
-        "repo.hex.pm"
-        "builds.hex.pm"
-      ];
-
       home.packages =
         (with beamFor pkgs; [
           elixir

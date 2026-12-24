@@ -1,7 +1,6 @@
-{ aspects, ... }:
-
 {
-  flake.aspects.js.includes = [ aspects.pi-options ];
+  flake.aspects.js.sandbox.domains = [ "registry.npmjs.org" ];
+
   flake.aspects.js.nvf.vim.languages = {
     typescript = {
       enable = true;
@@ -18,8 +17,6 @@
   flake.aspects.js.homeManager =
     { pkgs, ... }:
     {
-      dotfiles.pi.sandbox.network.allow_domain = [ "registry.npmjs.org" ];
-
       home.packages = with pkgs; [
         biome
         bun

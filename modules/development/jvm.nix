@@ -1,11 +1,15 @@
-{
-  aspects,
-  postEditHook,
-  ...
-}:
+{ postEditHook, ... }:
 
 {
-  flake.aspects.jvm.includes = [ aspects.pi-options ];
+  flake.aspects.jvm.sandbox.domains = [
+    "repo.maven.apache.org"
+    "repo1.maven.org"
+    "plugins.gradle.org"
+    "plugins-artifacts.gradle.org"
+    "services.gradle.org"
+    "downloads.gradle.org"
+  ];
+
   flake.aspects.jvm.nvf =
     { pkgs, ... }:
     let
@@ -68,15 +72,6 @@
           statusMessage = "Kotlin: format...";
           format = ''${lib.getExe pkgs.ktlint} --format "$file"'';
         })
-      ];
-
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "repo.maven.apache.org"
-        "repo1.maven.org"
-        "plugins.gradle.org"
-        "plugins-artifacts.gradle.org"
-        "services.gradle.org"
-        "downloads.gradle.org"
       ];
 
       programs.java = {

@@ -1,11 +1,11 @@
-{
-  aspects,
-  postEditHook,
-  ...
-}:
+{ postEditHook, ... }:
 
 {
-  flake.aspects.go.includes = [ aspects.pi-options ];
+  flake.aspects.go.sandbox.domains = [
+    "proxy.golang.org"
+    "sum.golang.org"
+  ];
+
   flake.aspects.go.nvf.vim.languages.go.enable = true;
 
   flake.aspects.go.homeManager =
@@ -34,11 +34,6 @@
             ${lib.getExe pkgs.go} vet ./... 2>&1 | sed -n '1,20p'
           '';
         })
-      ];
-
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "proxy.golang.org"
-        "sum.golang.org"
       ];
 
       programs.go.enable = true;

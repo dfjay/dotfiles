@@ -1,7 +1,9 @@
-{ aspects, ... }:
-
 {
-  flake.aspects.python.includes = [ aspects.pi-options ];
+  flake.aspects.python.sandbox.domains = [
+    "pypi.org"
+    "files.pythonhosted.org"
+  ];
+
   flake.aspects.python.nvf.vim.languages.python = {
     enable = true;
     lsp.servers = [
@@ -15,11 +17,6 @@
   flake.aspects.python.homeManager =
     { pkgs, lib, ... }:
     {
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "pypi.org"
-        "files.pythonhosted.org"
-      ];
-
       home.packages = with pkgs; [
         python315
         ruff

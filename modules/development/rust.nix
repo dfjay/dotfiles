@@ -1,7 +1,10 @@
-{ aspects, ... }:
-
 {
-  flake.aspects.rust.includes = [ aspects.pi-options ];
+  flake.aspects.rust.sandbox.domains = [
+    "crates.io"
+    "index.crates.io"
+    "static.crates.io"
+  ];
+
   flake.aspects.rust.nvf =
     { lib, homeProfile, ... }:
     {
@@ -17,12 +20,6 @@
   flake.aspects.rust.homeManager =
     { pkgs, ... }:
     {
-      dotfiles.pi.sandbox.network.allow_domain = [
-        "crates.io"
-        "index.crates.io"
-        "static.crates.io"
-      ];
-
       programs.claude-code.settings.enabledPlugins."rust-analyzer-lsp@claude-plugins-nix" = true;
 
       home.packages = [
