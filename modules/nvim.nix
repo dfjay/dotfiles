@@ -1,6 +1,12 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 
 {
+  forwardTo.homeManager.nvf = module: { options, ... }: {
+    config = lib.optionalAttrs (options.programs ? nvf) {
+      programs.nvf.settings.imports = [ module ];
+    };
+  };
+
   flake.aspects.nvim.homeManager =
     { config, lib, ... }:
     {

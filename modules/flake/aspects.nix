@@ -2,12 +2,14 @@
 let
   inherit (lib) mkOption types;
   inherit (config.flake) aspects;
-  classes = [
+  hostClasses = [
     "nixos"
     "darwin"
     "homeManager"
-    "nvf"
   ];
+  classes = lib.unique (
+    hostClasses ++ lib.concatMap builtins.attrNames (builtins.attrValues config.forwardTo)
+  );
 
   aspectRef = lib.mkOptionType {
     name = "aspect";
@@ -24,21 +26,16 @@ let
       lib.concatMap (expand next) aspect.includes ++ [ aspect.name ]
     );
 
-  # Forward only local settings: Home Manager already follows the includes graph.
-  # A language aspect can also be used without importing the editor.
-  forwardNvf = module: { options, ... }: {
-    config = lib.optionalAttrs (options.programs ? nvf) {
-      programs.nvf.settings.imports = [ module ];
-    };
-  };
-
   modulesFor =
     class:
     let
+      forwards = config.forwardTo.${class} or { };
       own =
         aspect:
         lib.optional (aspect.${class} != null) aspect.${class}
-        ++ lib.optional (class == "homeManager" && aspect.nvf != null) (forwardNvf aspect.nvf);
+        ++ lib.concatMap (
+          source: lib.optional (aspect.${source} != null) (forwards.${source} aspect.${source})
+        ) (builtins.attrNames forwards);
       provides = name: own aspects.${name} != [ ];
       available = lib.filterAttrs (_: aspect: lib.any provides aspect.members) aspects;
     in
@@ -53,6 +50,15 @@ let
     }) available;
 in
 {
+  options.forwardTo = lib.genAttrs hostClasses (
+    target:
+    mkOption {
+      type = types.attrsOf (types.functionTo types.deferredModule);
+      default = { };
+      description = "Adapters from additional aspect classes to ${target} modules, keyed by source class.";
+    }
+  );
+
   options.flake.aspects = mkOption {
     type = types.lazyAttrsOf (
       types.submodule {
