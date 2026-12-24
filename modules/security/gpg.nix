@@ -1,12 +1,45 @@
-{ aspects, ... }:
-
+let
+  signingEnabled =
+    git:
+    git.enable
+    && git.signing.key != null
+    && (git.signing.format == null || git.signing.format == "openpgp");
+  socketDirFor =
+    pkgs: gpg: if pkgs.stdenv.hostPlatform.isDarwin then gpg.homedir else "$XDG_RUNTIME_DIR/gnupg";
+in
 {
-  flake.aspects.gpg.includes = [ aspects.pi-options ];
+  flake.aspects.gpg.sandbox =
+    {
+      homeConfig,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      inherit (homeConfig.programs) git gpg;
+      socketDir = socketDirFor pkgs gpg;
+      ssh = "${socketDir}/S.gpg-agent.ssh";
+      sockets = [
+        "${socketDir}/S.gpg-agent.extra"
+        ssh
+      ];
+    in
+    {
+      integrations.signing = lib.mkIf (signingEnabled git) {
+        nono.filesystem.unix_socket = sockets;
+        # Only these two sockets are exceptions to deny_credentials on macOS.
+        nono.filesystem.bypass_protection = lib.optionals pkgs.stdenv.hostPlatform.isDarwin sockets;
+        environment.allow = [ "GNUPGHOME" ];
+        environment.set.SSH_AUTH_SOCK = ssh;
+      };
+    };
+
   flake.aspects.gpg.homeManager =
     {
       config,
       lib,
       pkgs,
+      options,
       ...
     }:
     let
@@ -14,25 +47,24 @@
       inherit (config.programs) git gpg;
       enabled =
         config.programs.pi-coding-agent.enable
-        && git.enable
-        && git.signing.key != null
-        && (git.signing.format == null || git.signing.format == "openpgp");
-      socketDir = if isDarwin then gpg.homedir else "$XDG_RUNTIME_DIR/gnupg";
-      extra = "${socketDir}/S.gpg-agent.extra";
-      ssh = "${socketDir}/S.gpg-agent.ssh";
-      sockets = [
-        extra
-        ssh
-      ];
+        && lib.elem "signing" (config.dotfiles.pi.integrations.gpg or [ ])
+        && signingEnabled git;
+      extra = "${socketDirFor pkgs gpg}/S.gpg-agent.extra";
     in
     {
-      programs.gpg.enable = true;
-      services.gpg-agent.enable = true;
-      services.gpg-agent.enableSshSupport = true;
-      services.gpg-agent.enableExtraSocket = lib.mkIf enabled true;
+      config = {
+        programs.gpg.enable = true;
+        services.gpg-agent.enable = true;
+        services.gpg-agent.enableSshSupport = true;
+        services.gpg-agent.enableExtraSocket = lib.mkIf enabled true;
 
-      dotfiles.pi = lib.mkIf enabled {
-        prepareSession = ''
+        home.packages = with pkgs; [
+          gopass
+          gpg-tui
+        ];
+      }
+      // lib.optionalAttrs (options ? dotfiles.pi.prepareSession) {
+        dotfiles.pi.prepareSession = lib.mkIf enabled ''
           ${lib.optionalString isDarwin ''
             ${gpg.package}/bin/gpgconf --homedir ${lib.escapeShellArg gpg.homedir} --launch gpg-agent
           ''}
@@ -48,20 +80,7 @@
           export GNUPGHOME="$sessionDir/gnupg"
           nonoArgs+=(--allow "$GNUPGHOME")
         '';
-
-        sandbox = {
-          filesystem.unix_socket = sockets;
-          # Only these two sockets are exceptions to deny_credentials on macOS.
-          filesystem.bypass_protection = lib.optionals isDarwin sockets;
-          environment.allow_vars = [ "GNUPGHOME" ];
-          environment.set_vars.SSH_AUTH_SOCK = ssh;
-        };
       };
-
-      home.packages = with pkgs; [
-        gopass
-        gpg-tui
-      ];
     };
 
   flake.aspects.gpg.nixos = {

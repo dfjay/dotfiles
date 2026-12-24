@@ -1,13 +1,13 @@
 {
-  flake.aspects.git-tools.homeManager =
+  flake.aspects.git-tools.sandbox =
     {
-      config,
+      homeConfig,
       lib,
       pkgs,
       ...
     }:
     let
-      extraHosts = config.dotfiles.pi.git.extraKnownHosts;
+      extraHosts = homeConfig.dotfiles.pi.git.extraKnownHosts;
       gitHosts = {
         "github.com" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
         "gitlab.com" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf";
@@ -40,6 +40,26 @@
       '';
     in
     {
+      integrations.ssh = {
+        domains = builtins.attrNames gitHosts ++ extraHosts;
+        environment.allow = [ "PI_GIT_KNOWN_HOSTS" ];
+        # OpenSSH uses $SHELL for ProxyCommand; don't run interactive shell startup files.
+        environment.set.GIT_SSH_COMMAND = "SHELL=${pkgs.runtimeShell} ${pkgs.openssh}/bin/ssh -F ${sshConfig}";
+      };
+    };
+
+  flake.aspects.git-tools.homeManager =
+    {
+      config,
+      lib,
+      pkgs,
+      options,
+      ...
+    }:
+    let
+      extraHosts = config.dotfiles.pi.git.extraKnownHosts;
+    in
+    {
       options.dotfiles.pi.git.extraKnownHosts = lib.mkOption {
         type = lib.types.listOf (lib.types.strMatching "[a-zA-Z0-9][a-zA-Z0-9.-]*");
         default = [ ];
@@ -47,24 +67,26 @@
         description = "Additional Git hosts to allow and look up in the user's verified SSH known_hosts.";
       };
 
-      config.dotfiles.pi = lib.mkIf config.programs.pi-coding-agent.enable {
-        prepareSession = ''
-          export PI_GIT_KNOWN_HOSTS="$sessionDir/known_hosts"
-        ''
-        + lib.optionalString (extraHosts != [ ]) ''
-          # Match hashed entries too; never expose the full host file to Pi.
-          if [[ -r "$HOME/.ssh/known_hosts" ]]; then
-            for host in ${lib.escapeShellArgs extraHosts}; do
-              ${pkgs.openssh}/bin/ssh-keygen -F "$host" -f "$HOME/.ssh/known_hosts" >> "$PI_GIT_KNOWN_HOSTS" || true
-            done
-          fi
-        '';
-        sandbox = {
-          network.allow_domain = builtins.attrNames gitHosts ++ extraHosts;
-          environment.allow_vars = [ "PI_GIT_KNOWN_HOSTS" ];
-          # OpenSSH uses $SHELL for ProxyCommand; don't run interactive shell startup files.
-          environment.set_vars.GIT_SSH_COMMAND = "SHELL=${pkgs.runtimeShell} ${pkgs.openssh}/bin/ssh -F ${sshConfig}";
-        };
+      config = lib.optionalAttrs (options ? dotfiles.pi.prepareSession) {
+        dotfiles.pi.prepareSession =
+          lib.mkIf
+            (
+              config.programs.pi-coding-agent.enable
+              && lib.elem "ssh" (config.dotfiles.pi.integrations.git-tools or [ ])
+            )
+            (
+              ''
+                export PI_GIT_KNOWN_HOSTS="$sessionDir/known_hosts"
+              ''
+              + lib.optionalString (extraHosts != [ ]) ''
+                # Match hashed entries too; never expose the full host file to Pi.
+                if [[ -r "$HOME/.ssh/known_hosts" ]]; then
+                  for host in ${lib.escapeShellArgs extraHosts}; do
+                    ${pkgs.openssh}/bin/ssh-keygen -F "$host" -f "$HOME/.ssh/known_hosts" >> "$PI_GIT_KNOWN_HOSTS" || true
+                  done
+                fi
+              ''
+            );
       };
     };
 }

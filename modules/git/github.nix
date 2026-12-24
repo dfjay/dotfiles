@@ -1,7 +1,7 @@
 {
-  flake.aspects.git-tools.homeManager =
+  flake.aspects.git-tools.sandbox =
     {
-      config,
+      homeConfig,
       lib,
       pkgs,
       ...
@@ -9,7 +9,7 @@
     let
       # Share Home Manager's settings, not the host's hosts.yml or extensions.
       ghConfig = pkgs.linkFarm "pi-gh-config" {
-        "config.yml" = config.xdg.configFile."gh/config.yml".source;
+        "config.yml" = homeConfig.xdg.configFile."gh/config.yml".source;
       };
       endpoints =
         method:
@@ -18,13 +18,13 @@
         });
     in
     {
-      dotfiles.pi.sandbox = lib.mkIf config.programs.pi-coding-agent.enable {
-        environment.set_vars.GH_CONFIG_DIR = "${ghConfig}";
+      integrations.github = {
+        environment.set.GH_CONFIG_DIR = "${ghConfig}";
 
         # Only the host-side supervisor reads the active github.com credential.
-        credential_capture.github = {
+        nono.credential_capture.github = {
           command = [
-            (lib.getExe config.programs.gh.package)
+            (lib.getExe homeConfig.programs.gh.package)
             "auth"
             "token"
             "--hostname"
@@ -34,13 +34,13 @@
           cache_ttl_secs = 900;
         };
 
-        network = {
-          allow_domain = [
-            "github.com"
-            "api.github.com"
-            "raw.githubusercontent.com"
-            "codeload.github.com"
-          ];
+        domains = [
+          "github.com"
+          "api.github.com"
+          "raw.githubusercontent.com"
+          "codeload.github.com"
+        ];
+        nono.network = {
           # Go's TLS verifier on macOS uses the user trust store, not SSL_CERT_FILE.
           tls_intercept.ca_lifecycle = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "trusted";
           credentials = [ "github" ];
@@ -100,48 +100,50 @@
           };
         };
       };
+    };
 
-      programs.gh = {
-        enable = true;
+  flake.aspects.git-tools.homeManager = {
+    programs.gh = {
+      enable = true;
 
-        settings = {
-          git_protocol = "ssh";
-          pager = "delta --side-by-side";
-        };
-      };
-
-      programs.gh-dash = {
-        enable = true;
-
-        settings = {
-          prSections = [
-            {
-              title = "Mine";
-              filters = "is:open author:@me";
-            }
-            {
-              title = "Needs My Review";
-              filters = "is:open review-requested:@me";
-            }
-            {
-              title = "Involved";
-              filters = "is:open involves:@me -author:@me";
-            }
-          ];
-
-          issuesSections = [
-            {
-              title = "Mine";
-              filters = "is:open author:@me";
-            }
-            {
-              title = "Assigned";
-              filters = "is:open assignee:@me";
-            }
-          ];
-
-          pager.diff = "delta";
-        };
+      settings = {
+        git_protocol = "ssh";
+        pager = "delta --side-by-side";
       };
     };
+
+    programs.gh-dash = {
+      enable = true;
+
+      settings = {
+        prSections = [
+          {
+            title = "Mine";
+            filters = "is:open author:@me";
+          }
+          {
+            title = "Needs My Review";
+            filters = "is:open review-requested:@me";
+          }
+          {
+            title = "Involved";
+            filters = "is:open involves:@me -author:@me";
+          }
+        ];
+
+        issuesSections = [
+          {
+            title = "Mine";
+            filters = "is:open author:@me";
+          }
+          {
+            title = "Assigned";
+            filters = "is:open assignee:@me";
+          }
+        ];
+
+        pager.diff = "delta";
+      };
+    };
+  };
 }

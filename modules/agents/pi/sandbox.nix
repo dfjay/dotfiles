@@ -47,6 +47,14 @@
       config = lib.mkIf pi.enable {
         home.packages = [ pkgs.nono ];
 
+        dotfiles.pi.integrations = {
+          git-tools = lib.mkDefault [
+            "github"
+            "ssh"
+          ];
+          gpg = lib.mkDefault [ "signing" ];
+        };
+
         dotfiles.pi.sandbox = {
           extends = "default";
           meta.name = "pi-local";
