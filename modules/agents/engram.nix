@@ -1,7 +1,57 @@
-{ aspects, ... }:
-
+let
+  dataDirFor = config: "${config.home.homeDirectory}/.engram";
+  engramFor =
+    pkgs:
+    let
+      # No package in the pinned nixpkgs. Upstream names releases by Go platform.
+      inherit (pkgs.stdenvNoCC) hostPlatform;
+      inherit (hostPlatform.go) GOOS GOARCH;
+      hashes = {
+        aarch64-darwin = "sha256-+W4I249HyknrwDTrow5GjbgetW35j5vyGnM2a1EGleQ=";
+        x86_64-linux = "sha256-jbnV2xwVdLi4MKrE/76GwCQBSu1rmj8EBqwzYaFSzfA=";
+      };
+    in
+    pkgs.stdenvNoCC.mkDerivation (final: {
+      pname = "engram";
+      version = "3.7.2";
+      src = pkgs.fetchurl {
+        url = "https://github.com/Gentleman-Programming/engram/releases/download/v${final.version}/engram_${final.version}_${GOOS}_${GOARCH}.tar.gz";
+        hash = hashes.${hostPlatform.system};
+      };
+      sourceRoot = ".";
+      installPhase = ''
+        install -Dm755 engram "$out/bin/engram"
+      '';
+      meta = {
+        mainProgram = "engram";
+        platforms = builtins.attrNames hashes;
+      };
+    });
+in
 {
-  flake.aspects.engram.includes = [ aspects.pi-options ];
+  flake.aspects.engram.sandbox =
+    {
+      homeConfig,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      dataDir = dataDirFor homeConfig;
+    in
+    {
+      integrations.session = {
+        paths.write = [ dataDir ];
+        # The session-owned server listens on an ephemeral loopback port.
+        nono.network.open_port = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ 0 ];
+        environment.set = {
+          ENGRAM_BIN = lib.getExe (engramFor pkgs);
+          ENGRAM_DATA_DIR = dataDir;
+          ENGRAM_SERVER_MODE = "session-owned";
+        };
+      };
+    };
+
   flake.aspects.engram.homeManager =
     {
       config,
@@ -11,30 +61,8 @@
     }:
     let
       pi = config.programs.pi-coding-agent;
-      dataDir = "${config.home.homeDirectory}/.engram";
-      # No package in the pinned nixpkgs. Upstream names releases by Go platform.
-      inherit (pkgs.stdenvNoCC) hostPlatform;
-      inherit (hostPlatform.go) GOOS GOARCH;
-      hashes = {
-        aarch64-darwin = "sha256-+W4I249HyknrwDTrow5GjbgetW35j5vyGnM2a1EGleQ=";
-        x86_64-linux = "sha256-jbnV2xwVdLi4MKrE/76GwCQBSu1rmj8EBqwzYaFSzfA=";
-      };
-      engram = pkgs.stdenvNoCC.mkDerivation (final: {
-        pname = "engram";
-        version = "3.7.2";
-        src = pkgs.fetchurl {
-          url = "https://github.com/Gentleman-Programming/engram/releases/download/v${final.version}/engram_${final.version}_${GOOS}_${GOARCH}.tar.gz";
-          hash = hashes.${hostPlatform.system};
-        };
-        sourceRoot = ".";
-        installPhase = ''
-          install -Dm755 engram "$out/bin/engram"
-        '';
-        meta = {
-          mainProgram = "engram";
-          platforms = builtins.attrNames hashes;
-        };
-      });
+      engram = engramFor pkgs;
+      dataDir = dataDirFor config;
     in
     {
       home.packages = [ engram ];
@@ -52,20 +80,8 @@
       };
 
       # Pi uses the native tools instead of a second MCP connection.
-      programs.pi-coding-agent.settings.packages = lib.mkIf pi.enable (
-        lib.mkAfter [ "npm:gentle-engram@0.8.0" ]
-      );
-
-      dotfiles.pi.sandbox = lib.mkIf pi.enable {
-        filesystem.allow = [ dataDir ];
-        # The session-owned server listens on an ephemeral loopback port.
-        # Linux has a private loopback; Seatbelt needs a localhost wildcard.
-        network.open_port = lib.optionals hostPlatform.isDarwin [ 0 ];
-        environment.set_vars = {
-          ENGRAM_BIN = lib.getExe engram;
-          ENGRAM_DATA_DIR = dataDir;
-          ENGRAM_SERVER_MODE = "session-owned";
-        };
-      };
+      programs.pi-coding-agent.settings.packages = lib.mkIf (
+        pi.enable && lib.elem "session" (config.dotfiles.pi.integrations.engram or [ ])
+      ) (lib.mkAfter [ "npm:gentle-engram@0.8.0" ]);
     };
 }
