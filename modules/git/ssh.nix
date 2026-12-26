@@ -23,11 +23,15 @@
         endpoint=''${HTTPS_PROXY##*@}
         endpoint=''${endpoint%/}
         [[ $1 =~ ^[a-zA-Z0-9.-]+$ && $2 == 22 ]] || exit 1
-        # socat seeks in the auth file. Bash 5.1+ otherwise uses a pipe for <<<.
-        BASH_COMPAT=50
+        # socat needs a seekable file and treats the newline from <<< as part of the password.
+        # Unlink before writing the token; keep the read offset at zero.
+        auth=$(${pkgs.coreutils}/bin/mktemp --tmpdir ssh-auth.XXXXXXXX)
+        exec 3<"$auth" 4>"$auth"
+        ${pkgs.coreutils}/bin/rm -- "$auth"
+        printf 'nono:%s' "$NONO_PROXY_TOKEN" >&4
+        exec 4>&-
         exec ${lib.getExe pkgs.socat} STDIO \
-          "PROXY:''${endpoint%:*}:$1:$2,proxyport=''${endpoint##*:},proxy-authorization-file=/dev/fd/3" \
-          3<<< "nono:$NONO_PROXY_TOKEN"
+          "PROXY:''${endpoint%:*}:$1:$2,proxyport=''${endpoint##*:},proxy-authorization-file=/dev/fd/3"
       '';
       sshConfig = pkgs.writeText "pi-ssh-config" ''
         Host *
