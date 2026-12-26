@@ -21,7 +21,6 @@ in
     games
     rclone
     rex
-    web3
   ];
 
   config =
