@@ -18,12 +18,14 @@
         settings = {
           _module.args.homeProfile = config.home.profileDirectory;
           vim.utility.yazi-nvim.enable = config.programs.yazi.enable;
-          vim.terminal.toggleterm = lib.mkIf config.programs.lazygit.enable {
-            enable = true;
-            lazygit = {
-              enable = true;
-              inherit (config.programs.lazygit) package;
-            };
+          vim.keymaps = lib.optional config.programs.lazygit.enable {
+            mode = "n";
+            key = "<leader>gg";
+            # Don't override Home Manager's LazyGit theme.
+            action = "function() Snacks.lazygit({ configure = false }) end";
+            lua = true;
+            silent = true;
+            desc = "Open LazyGit";
           };
         };
       };
@@ -117,6 +119,7 @@
 
         highlight = {
           TreesitterContext.link = "CursorLine";
+          TabLineSel.link = "Normal"; # Barbar uses this for the active buffer.
 
           "@string.special.symbol.elixir".link = "@property";
           "@constructor.gleam".link = "@constant";
@@ -257,7 +260,14 @@
           };
         };
         autopairs.nvim-autopairs.enable = true;
-        binds.whichKey.enable = true;
+        binds.whichKey = {
+          enable = true;
+          register = {
+            "<leader>b" = "+Buffer";
+            "<leader>bm" = "+Move buffer";
+            "<leader>bs" = "+Sort buffers";
+          };
+        };
         session.persisted = {
           enable = true;
           # one session per branch, the branch-less one is the fallback
@@ -300,21 +310,22 @@
             };
           };
         };
-        tabline.nvimBufferline = {
-          enable = true;
-          setupOpts.options = {
-            numbers = "none";
-            tab_size = 12;
-            always_show_bufferline = false;
-            show_close_icon = false;
-            buffer_close_icon = "×";
-            modified_icon = "●";
-            diagnostics_indicator = lib.generators.mkLuaInline ''
-              function(_, _, diagnostics)
-                return diagnostics.error and ("  " .. diagnostics.error) or ""
-              end
-            '';
-          };
+        extraPlugins.barbar = {
+          package = pkgs.vimPlugins.barbar-nvim;
+          setup = ''
+            require("barbar").setup({
+              animation = false,
+              auto_hide = 1,
+              maximum_padding = 1,
+              icons = {
+                button = "×",
+                modified = { button = "●" },
+                diagnostics = {
+                  [vim.diagnostic.severity.ERROR] = { enabled = true, icon = " " },
+                },
+              },
+            })
+          '';
         };
         treesitter.textobjects.enable = true;
 
@@ -398,6 +409,7 @@
         };
 
         utility = {
+          snacks-nvim.enable = true;
           sleuth.enable = true;
           grug-far-nvim.enable = true;
           motion.flash-nvim.enable = true;
@@ -563,7 +575,20 @@
 
             # Panels
             (nmap "<leader>e" "<cmd>Neotree toggle reveal<cr>" "Project tree")
-            (nmap "<leader>bd" "<cmd>bdelete<cr>" "Close buffer")
+            (lua [ "n" "t" ] "<C-t>" ''
+              Snacks.terminal(nil, { count = (vim.b.snacks_terminal or {}).id, win = { height = 15 } })
+            '' "Toggle terminal")
+
+            # Buffers
+            (lua "n" "<leader>bd" "Snacks.bufdelete()" "Close buffer")
+            (nmap "<leader>bn" "<cmd>BufferNext<cr>" "Next buffer")
+            (nmap "<leader>bp" "<cmd>BufferPrevious<cr>" "Previous buffer")
+            (nmap "<leader>bc" "<cmd>BufferPick<cr>" "Pick buffer")
+            (nmap "<leader>bmn" "<cmd>BufferMoveNext<cr>" "Move buffer right")
+            (nmap "<leader>bmp" "<cmd>BufferMovePrevious<cr>" "Move buffer left")
+            (nmap "<leader>bse" "<cmd>BufferOrderByLanguage<cr>" "Sort buffers by filetype")
+            (nmap "<leader>bsd" "<cmd>BufferOrderByDirectory<cr>" "Sort buffers by directory")
+            (nmap "<leader>bsi" "<cmd>BufferOrderByBufferNumber<cr>" "Sort buffers by ID")
 
             # Git
             (nmap "<leader>gd" "<cmd>CodeDiff<cr>" "Review local changes")
