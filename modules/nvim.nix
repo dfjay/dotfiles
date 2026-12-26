@@ -76,6 +76,11 @@
           sessionoptions = "buffers,curdir,folds,tabpages,winsize,localoptions";
         };
 
+        # Share the nixpkgs dependencies of CodeDiff and Yazi with nvf's Neo-tree.
+        pluginOverrides = {
+          inherit (pkgs.vimPlugins) nui-nvim plenary-nvim;
+        };
+
         globals.filler_begone_padding = 5;
         startPlugins = [
           pkgs.vimPlugins.github-nvim-theme
@@ -314,9 +319,32 @@
         treesitter.textobjects.enable = true;
 
         git = {
-          git-conflict.enable = true;
           gitlinker-nvim.enable = true;
           gitsigns.enable = true;
+        };
+
+        lazy.plugins."codediff.nvim" = {
+          package = pkgs.vimPlugins.codediff-nvim;
+          cmd = [ "CodeDiff" ];
+          setupModule = "codediff";
+          setupOpts = {
+            diff = {
+              cycle_hunks_across_files = true;
+              disable_inlay_hints = false;
+            };
+            explorer = {
+              view_mode = "tree";
+              auto_open_on_cursor = true;
+            };
+            keymaps.view = {
+              quit = [
+                "q"
+                "<leader>gq"
+              ];
+              next_file = "<Tab>";
+              prev_file = "<S-Tab>";
+            };
+          };
         };
 
         fzf-lua.enable = true;
@@ -371,8 +399,6 @@
 
         utility = {
           sleuth.enable = true;
-
-          diffview-nvim.enable = true;
           grug-far-nvim.enable = true;
           motion.flash-nvim.enable = true;
           outline.aerial-nvim = {
@@ -540,10 +566,10 @@
             (nmap "<leader>bd" "<cmd>bdelete<cr>" "Close buffer")
 
             # Git
-            (nmap "<leader>gd" "<cmd>DiffviewOpen<cr>" "Diff against index")
-            (nmap "<leader>gh" "<cmd>DiffviewFileHistory %<cr>" "File history")
-            (nmap "<leader>gH" "<cmd>DiffviewFileHistory<cr>" "Project history")
-            (nmap "<leader>gq" "<cmd>DiffviewClose<cr>" "Close diff view")
+            (nmap "<leader>gd" "<cmd>CodeDiff<cr>" "Review local changes")
+            (nmap "<leader>gD" "<cmd>CodeDiff origin/HEAD...HEAD<cr>" "Review branch commits")
+            (nmap "<leader>gh" "<cmd>CodeDiff history %<cr>" "File history")
+            (nmap "<leader>gH" "<cmd>CodeDiff history<cr>" "Project history")
             (map [ "n" "x" ] "<leader>gy" "<cmd>GitLink<cr>" "Copy link to the line on the git host")
             (map [ "n" "x" ] "<leader>gY" "<cmd>GitLink!<cr>" "Open the line on the git host")
 
