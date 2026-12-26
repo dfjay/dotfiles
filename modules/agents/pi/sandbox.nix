@@ -24,7 +24,7 @@
       config = lib.mkIf pi.enable {
         # Only selected aspects can supply these grants. Override a list per host to opt out.
         dotfiles.pi.integrations = {
-          pi = lib.mkDefault [ "context7" ];
+          context7 = lib.mkDefault [ "cli" ];
           git-tools = lib.mkDefault [
             "github"
             "ssh"

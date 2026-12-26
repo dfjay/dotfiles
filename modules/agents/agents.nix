@@ -5,6 +5,7 @@
 
   flake.aspects.agents.includes = with aspects; [
     claude
+    context7
     mcp
     engram
     pi

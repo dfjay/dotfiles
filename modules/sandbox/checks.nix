@@ -47,6 +47,7 @@
       # Import through two branches and disable otherwise available integrations.
       restricted = evaluate [
         hm.pi
+        hm.context7
         hm.rex
         {
           imports = [
@@ -59,7 +60,9 @@
             hm.go
             hm.engram
           ];
+          sops.age.keyFile = "/fixture/age-key";
           dotfiles.pi.integrations = {
+            context7 = [ ];
             rex = [ ];
             engram = [ ];
           };
@@ -115,6 +118,8 @@
         assert !(denied.environment.set_vars ? ENGRAM_BIN);
         assert !(lib.elem "/unexpected.sock" denied.filesystem.unix_socket);
         assert !(lib.elem "/unrelated-token" denied.filesystem.read_file);
+        assert !(lib.elem restricted.sops.secrets.context7_api_key.path denied.filesystem.read_file);
+        assert !(lib.elem "context7.com" denied.network.allow_domain);
         assert denied.environment.set_vars.CHECK == "not-for-inventory";
         assert !(lib.hasInfix "not-for-inventory" (builtins.toJSON restricted.dotfiles.pi.inventory));
         assert lib.count (request: request.owner == "go") restricted.dotfiles.sandbox.requests == 1;
@@ -127,6 +132,13 @@
 
       checks.sandbox-policy =
         assert profile.security.session_socket_auth;
+        assert !(home.programs.mcp.servers ? context7);
+        assert !(home.programs.claude-code.mcpServers ? context7);
+        assert
+          home.programs.claude-code.skills.find-docs == home.home.file.".agents/skills/find-docs".source;
+        assert lib.elem home.sops.secrets.context7_api_key.path profile.filesystem.read_file;
+        assert !(profile.environment.set_vars ? CONTEXT7_API_KEY);
+        assert home.dotfiles.pi.inventory.context7.domains == [ "context7.com" ];
         assert profile.network.allow_domain == lib.unique profile.network.allow_domain;
         assert !(lib.elem "*" profile.network.allow_domain);
         assert !(profile.network.allow_all or false);

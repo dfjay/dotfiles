@@ -1,24 +1,4 @@
 {
-  flake.aspects.pi.sandbox =
-    { homeConfig, lib, ... }:
-    let
-      inherit (homeConfig.programs) mcp;
-      context7 = mcp.servers.context7 or { };
-      keyFile = context7.env.CONTEXT7_API_KEY.file or null;
-    in
-    {
-      # A new MCP server must not implicitly grant Pi access to more secrets.
-      integrations.context7 =
-        lib.mkIf (mcp.enable && keyFile != null && lib.hm.mcp.resolveEnabled context7 != false)
-          {
-            nono.filesystem.read_file = lib.mkBefore [ keyFile ];
-            domains = [
-              "context7.com"
-              "mcp.context7.com"
-            ];
-          };
-    };
-
   flake.aspects.pi.homeManager =
     {
       config,
