@@ -25,6 +25,8 @@
           inherit contextWindow;
         });
         settings = {
+          defaultTools = [ "+codemode" ];
+          codemode.mode = "only";
           compaction.modelOverrides = lib.genAttrs (map (id: "openai/${id}") longContextModels) (_: {
             reserveTokens = contextWindow - compactAt;
           });
@@ -33,7 +35,6 @@
             "${bundledExtensions}/handoff.ts"
             "${bundledExtensions}/subagent"
             ./footer.ts
-            ./gpt-prompt.ts
             ./post-edit-format.ts
           ];
           prompts = [ ./prompts ];
