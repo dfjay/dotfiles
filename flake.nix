@@ -99,6 +99,11 @@
       flake = false;
     };
 
+    engram = {
+      url = "git+https://github.com/Gentleman-Programming/engram?ref=refs/tags/v3.9.0&shallow=1";
+      flake = false;
+    };
+
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;
