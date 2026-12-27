@@ -1,5 +1,5 @@
 {
-  flake.aspects.git-tools.sandbox =
+  flake.aspects.git.sandbox =
     {
       homeConfig,
       lib,
@@ -102,7 +102,7 @@
       };
     };
 
-  flake.aspects.git-tools.homeManager = {
+  flake.aspects.git.homeManager = {
     programs.gh = {
       enable = true;
 

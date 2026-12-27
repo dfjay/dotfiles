@@ -1,8 +1,4 @@
-{ aspects, ... }:
-
 {
-  flake.aspects.git-tools.includes = [ aspects.git ];
-
   flake.aspects.git.homeManager =
     {
       pkgs,

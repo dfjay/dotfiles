@@ -25,7 +25,7 @@
         # Only selected aspects can supply these grants. Override a list per host to opt out.
         dotfiles.pi.integrations = {
           context7 = lib.mkDefault [ "cli" ];
-          git-tools = lib.mkDefault [
+          git = lib.mkDefault [
             "github"
             "ssh"
           ];

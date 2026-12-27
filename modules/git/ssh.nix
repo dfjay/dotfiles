@@ -1,5 +1,5 @@
 {
-  flake.aspects.git-tools.sandbox =
+  flake.aspects.git.sandbox =
     {
       homeConfig,
       lib,
@@ -52,7 +52,7 @@
       };
     };
 
-  flake.aspects.git-tools.homeManager =
+  flake.aspects.git.homeManager =
     {
       config,
       lib,
@@ -76,7 +76,7 @@
           lib.mkIf
             (
               config.programs.pi-coding-agent.enable
-              && lib.elem "ssh" (config.dotfiles.pi.integrations.git-tools or [ ])
+              && lib.elem "ssh" (config.dotfiles.pi.integrations.git or [ ])
             )
             (
               ''

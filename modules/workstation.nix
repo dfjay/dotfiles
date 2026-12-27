@@ -10,7 +10,7 @@
     shell
     fd
     ghostty
-    git-tools
+    git
     gpg
     librewolf
     nix-index

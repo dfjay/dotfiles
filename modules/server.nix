@@ -7,7 +7,6 @@
     locale
     tailscale-server
     vps
-    git
     terminfo
     tmux
   ];
