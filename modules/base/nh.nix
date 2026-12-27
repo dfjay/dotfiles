@@ -11,6 +11,13 @@
     };
   };
 
+  flake.aspects.nh.abbreviations = {
+    nrs = "nh os switch";
+    nds = "nh darwin switch";
+    nsp = "nh search";
+    nso = "nh search options";
+  };
+
   flake.aspects.nh.darwin = {
     programs.nh = {
       enable = true;

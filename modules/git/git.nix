@@ -76,4 +76,30 @@
         options.navigate = true;
       };
     };
+
+  flake.aspects.git.abbreviations = {
+    g = "git";
+    gst = "git status";
+    gss = "git status -s";
+    gd = "git diff";
+    gds = "git diff --staged";
+    ga = "git add";
+    gaa = "git add --all";
+    gco = "git checkout";
+    gcb = "git checkout -b";
+    gc = "git commit -v";
+    gcm = "git commit -m";
+    gca = "git commit --amend";
+    gp = "git push";
+    gpf = "git push --force-with-lease";
+    gl = "git pull";
+    gb = "git branch";
+    gba = "git branch -a";
+    glog = "git log --oneline --decorate --graph";
+    grb = "git rebase";
+    grbi = "git rebase -i";
+    grbc = "git rebase --continue";
+    gsta = "git stash";
+    gstp = "git stash pop";
+  };
 }
