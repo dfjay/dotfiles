@@ -96,6 +96,7 @@ subscription:
   node: nl
 
 monitor:
+  confirm: 4
   notify:
     ops: { type: telegram, via: "!tag:domestic" }
   reach:
