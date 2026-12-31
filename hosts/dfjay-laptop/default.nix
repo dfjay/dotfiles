@@ -48,6 +48,7 @@ in
           gcx
           glab
           k6
+          princo
           protobuf
           sing-box
           squawk

@@ -49,6 +49,7 @@ let
 
   overlays = (import ../overlays) ++ [
     inputs.firefox-addons.overlays.default
+    inputs.princo.overlays.default
     inputs.rust-overlay.overlays.default
   ];
 
