@@ -46,11 +46,16 @@
       # Keep the upstream lookup workflow, but use our pinned CLI and SOPS, not npx or login.
       findDocs = pkgs.runCommand "ctx7-find-docs" { } ''
         mkdir -p "$out"
-        sed -e '/^Run commands with /,/^## Workflow/c\## Workflow' \
+        sed -e '/^# Documentation Lookup$/,/^## Workflow$/c\# Documentation Lookup\n\nUse only the Nix-provided CLI paths below.\n\n## Workflow' \
             -e '/^## Authentication/,/^## Common Mistakes/c\Authentication is managed by Nix and SOPS. Report lookup errors to the user.\n\n## Common Mistakes' \
-            -e 's|npx ctx7@latest|${lib.getExe ctx7}|g' \
+            -e 's|ctx7 |${lib.getExe ctx7} |g' \
             ${pkgs.ctx7}/share/skills/ctx7/find-docs/SKILL.md > "$out/SKILL.md"
-        grep -Fq '${lib.getExe ctx7} docs' "$out/SKILL.md"
+        for command in library docs; do
+          grep -Fq "${lib.getExe ctx7} $command " "$out/SKILL.md" || {
+            echo "find-docs: missing pinned ctx7 $command; check upstream SKILL.md" >&2
+            exit 1
+          }
+        done
       '';
     in
     {
