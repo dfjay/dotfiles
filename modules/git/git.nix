@@ -1,4 +1,8 @@
 {
+  flake.aspects.git.sandbox.integrations.worktree.nono.filesystem.allow = [
+    "@git:common-dir"
+  ];
+
   flake.aspects.git.homeManager =
     {
       pkgs,
@@ -75,6 +79,8 @@
         enableGitIntegration = true;
         options.navigate = true;
       };
+
+      programs.worktrunk.enable = true;
     };
 
   flake.aspects.git.abbreviations = {

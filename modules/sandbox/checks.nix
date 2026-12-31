@@ -130,6 +130,45 @@
           ];
         pkgs.runCommand "sandbox-composition" { } "touch $out";
 
+      checks.sandbox-worktree =
+        let
+          gitPaths = lib.filter (lib.hasPrefix "@git:");
+          gitOnly = {
+            # The fixture lives under the builder's TMPDIR, not a real checkout.
+            groups.exclude = profile.groups.exclude ++ lib.optional (!isDarwin) "system_write_linux";
+            filesystem.allow = gitPaths profile.filesystem.allow;
+          };
+        in
+        assert gitPaths profile.filesystem.allow == [ "@git:common-dir" ];
+        assert gitPaths profile.filesystem.read == [ ];
+        assert gitPaths isolated.filesystem.allow == [ ];
+        pkgs.runCommand "sandbox-worktree"
+          {
+            nativeBuildInputs = [
+              pkgs.gitMinimal
+              pkgs.nono
+              pkgs.jq
+            ];
+          }
+          ''
+            export HOME="$TMPDIR/home" NONO_NO_UPDATE_CHECK=1
+            mkdir -p "$HOME"
+            git init -q -b main repo
+            git -C repo -c user.name=check -c user.email=check@example.org commit -qm init --allow-empty
+            git -C repo worktree add -q -b topic ../topic
+            touch repo/main-only
+            cd topic
+            check() {
+              nono why --json --profile ${json.generate "git-only.json" gitOnly} \
+                --workdir "$PWD" --allow "$PWD" --path "$1" --op "$2" |
+                jq -e --arg expected "$3" '.status == $expected'
+            }
+            check "$(git rev-parse --absolute-git-dir)/index" write allowed
+            check "$(git rev-parse --path-format=absolute --git-common-dir)/objects" write allowed
+            check "$PWD/../repo/main-only" read denied
+            touch "$out"
+          '';
+
       checks.sandbox-policy =
         assert profile.security.session_socket_auth;
         assert !(home.programs.mcp.servers ? context7);

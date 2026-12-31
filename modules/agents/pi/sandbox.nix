@@ -28,6 +28,7 @@
           git = lib.mkDefault [
             "github"
             "ssh"
+            "worktree"
           ];
           gpg = lib.mkDefault [ "signing" ];
           engram = lib.mkDefault [ "session" ];
