@@ -36,7 +36,7 @@
         description = ''
           libpq connection services, written to ~/.pg_service.conf and usable
           as `psql service=<name>`. Passwords come from sops secrets and are
-          rendered into ~/.pgpass, which psql, pgcli and IDEA all read.
+          rendered into ~/.pgpass, which psql and IDEA both read.
         '';
         type = lib.types.attrsOf (
           lib.types.submodule {
@@ -76,15 +76,36 @@
         {
           home.packages = [ pkgs.postgresql ];
 
-          programs.pgcli = {
-            enable = true;
+          home.file.".psqlrc".text = ''
+            \set HISTCONTROL ignoredups
+            \set HISTSIZE 10000
+            \set HISTFILE ~/.psql_history-:DBNAME
+            \set COMP_KEYWORD_CASE upper
+            \set PROMPT1 '%n@%M:%/%x%# '
 
-            settings.main = {
-              destructive_statements_require_transaction = true;
-              auto_expand = true;
-              syntax_style = "monokai";
-              less_chatty = true;
-            };
+            \if :{?psql_interactive}
+              \set QUIET 1
+              \x auto
+              \pset linestyle unicode
+              \pset border 2
+              \pset null '∅'
+              \timing on
+              \unset QUIET
+            \endif
+          '';
+
+          # psql also reads .psqlrc for -c and -f, even when both streams are TTYs.
+          programs.fish.functions.psql = lib.mkIf config.programs.fish.enable {
+            wraps = "psql";
+            body = ''
+              set -l opts
+              # Include combined short options such as -Atc.
+              set -l batch '^(-[1abeEnsSAHtxz0wW]*[cfloq]|--(command|file|list|output|quiet)(=|$))'
+              if status is-interactive; and isatty stdin; and isatty stdout; and not string match -qr -- $batch $argv
+                  set opts --set=psql_interactive=1
+              end
+              command psql $opts $argv
+            '';
           };
         }
       ];
