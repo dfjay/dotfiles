@@ -39,6 +39,8 @@
 
       services.colima = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         enable = true;
+        package = pkgs.colima.override { krunkit.meta.platforms = [ ]; };
+
         profiles.default = {
           isActive = true;
           isService = true;
