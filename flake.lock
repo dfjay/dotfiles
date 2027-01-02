@@ -240,6 +240,22 @@
         "type": "github"
       }
     },
+    "kotlin-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797893696,
+        "narHash": "sha256-yBtLrYRaFNibgSztt9OXP3ngneg3DiNslqIvgTPysm0=",
+        "owner": "AlexandrosAlexiou",
+        "repo": "kotlin.nvim",
+        "rev": "cd660642d83d42775026d23ed42c1b5fe33f892b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AlexandrosAlexiou",
+        "repo": "kotlin.nvim",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -474,6 +490,7 @@
         "go-modern-guidelines": "go-modern-guidelines",
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
+        "kotlin-nvim": "kotlin-nvim",
         "lanzaboote": "lanzaboote",
         "mattpocock-skills": "mattpocock-skills",
         "nix-darwin": "nix-darwin",
@@ -489,7 +506,8 @@
         "sops-nix": "sops-nix",
         "spectrum": "spectrum",
         "trailofbits-skills": "trailofbits-skills",
-        "vpn": "vpn"
+        "vpn": "vpn",
+        "yknotify": "yknotify"
       }
     },
     "rust-overlay": {
@@ -634,6 +652,22 @@
       "original": {
         "type": "git",
         "url": "ssh://git@github.com/dfjay/dotfiles-vpn"
+      }
+    },
+    "yknotify": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1774348359,
+        "narHash": "sha256-AhTr3lzYS6z1XoqVC2IIdJoDVdWajrbGhOe20dVQrGQ=",
+        "owner": "noperator",
+        "repo": "yknotify",
+        "rev": "0c773bdadedb137d02d95c79430fa5e0442c9950",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noperator",
+        "repo": "yknotify",
+        "type": "github"
       }
     }
   },

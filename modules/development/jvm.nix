@@ -1,5 +1,8 @@
-{ postEditHook, ... }:
+{ inputs, postEditHook, ... }:
 
+let
+  kotlinLspFor = pkgs: pkgs.callPackage ./jvm/kotlin-lsp.pkg.nix { };
+in
 {
   flake.aspects.jvm.sandbox.domains = [
     "repo.maven.apache.org"
@@ -15,13 +18,8 @@
     let
       kotlin-nvim = pkgs.vimUtils.buildVimPlugin {
         pname = "kotlin.nvim";
-        version = "2.7.0";
-        src = pkgs.fetchFromGitHub {
-          owner = "AlexandrosAlexiou";
-          repo = "kotlin.nvim";
-          rev = "v2.7.0";
-          hash = "sha256-yBtLrYRaFNibgSztt9OXP3ngneg3DiNslqIvgTPysm0=";
-        };
+        version = inputs.kotlin-nvim.lastModifiedDate;
+        src = inputs.kotlin-nvim;
       };
     in
     {
@@ -44,7 +42,7 @@
         extraPlugins.kotlin-nvim = {
           package = kotlin-nvim;
           setup = ''
-            vim.env.KOTLIN_LSP_DIR = "${pkgs.kotlin-lsp}/share/kotlin-lsp"
+            vim.env.KOTLIN_LSP_DIR = "${kotlinLspFor pkgs}/share/kotlin-lsp"
             require("kotlin").setup({
               -- nvim-ufo folds the buffers
               folding = { enabled = false },
@@ -84,7 +82,7 @@
         eclipse-mat
         jdt-language-server
         kotlin
-        kotlin-lsp
+        (kotlinLspFor pkgs)
         ktlint
       ];
 

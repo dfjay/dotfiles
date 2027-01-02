@@ -1,4 +1,8 @@
+{ inputs, ... }:
+
 let
+  # Non-flake git inputs expose the resolved revision, but not the tag.
+  engramRef = (import ../../flake.nix).inputs.engram.ref;
   dataDirFor = config: "${config.home.homeDirectory}/.engram";
   engramFor =
     pkgs:
@@ -13,7 +17,7 @@ let
     in
     pkgs.stdenvNoCC.mkDerivation (final: {
       pname = "engram";
-      version = "3.9.0";
+      version = pkgs.lib.removePrefix "refs/tags/v" engramRef;
       src = pkgs.fetchurl {
         url = "https://github.com/Gentleman-Programming/engram/releases/download/v${final.version}/engram_${final.version}_${GOOS}_${GOARCH}.tar.gz";
         hash = hashes.${hostPlatform.system};
@@ -61,6 +65,7 @@ in
     }:
     let
       pi = config.programs.pi-coding-agent;
+      piPlugin = lib.importJSON "${inputs.engram}/plugin/pi/package.json";
       engram = engramFor pkgs;
       dataDir = dataDirFor config;
     in
@@ -82,6 +87,6 @@ in
       # Pi uses the native tools instead of a second MCP connection.
       programs.pi-coding-agent.settings.packages = lib.mkIf (
         pi.enable && lib.elem "session" (config.dotfiles.pi.integrations.engram or [ ])
-      ) (lib.mkAfter [ "npm:gentle-engram@0.10.0" ]);
+      ) (lib.mkAfter [ "npm:gentle-engram@${piPlugin.version}" ]);
     };
 }

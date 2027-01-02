@@ -1,3 +1,5 @@
+{ inputs, ... }:
+
 let
   u2fOrigin = "pam://dfjay";
   u2fKeys = [
@@ -24,12 +26,13 @@ in
       ...
     }:
     let
+      yknotify = pkgs.callPackage ./yubikey/yknotify.pkg.nix { src = inputs.yknotify; };
       yknotify-notifier = pkgs.writeShellApplication {
         name = "yknotify-notifier";
-        runtimeInputs = with pkgs; [
+        runtimeInputs = [
           yknotify
-          jq
-          terminal-notifier
+          pkgs.jq
+          pkgs.terminal-notifier
         ];
         text = ''
           last=0

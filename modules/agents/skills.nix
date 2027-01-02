@@ -9,6 +9,7 @@
       ...
     }:
     let
+      playwright-cli = pkgs.callPackage ./skills/playwright-cli.pkg.nix { };
       pocock = "${inputs.mattpocock-skills}/skills";
 
       trailofbitsSkills = lib.genAttrs [
@@ -26,7 +27,7 @@
       ] (name: "${pkgs.gcx.src}/claude-plugin/skills/${name}");
 
       skills = {
-        playwright-cli = pkgs.playwright-cli.skill;
+        playwright-cli = playwright-cli.skill;
         use-modern-go = "${inputs.go-modern-guidelines}/plugin/skills/use-modern-go";
         grilling = "${pocock}/productivity/grilling";
         tdd = "${pocock}/engineering/tdd";
@@ -43,6 +44,6 @@
         name: source: lib.nameValuePair ".agents/skills/${name}" { inherit source; }
       ) skills;
 
-      home.packages = [ pkgs.playwright-cli ];
+      home.packages = [ playwright-cli ];
     };
 }

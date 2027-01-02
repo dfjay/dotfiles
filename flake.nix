@@ -99,8 +99,21 @@
       flake = false;
     };
 
+    kotlin-nvim = {
+      url = "github:AlexandrosAlexiou/kotlin.nvim";
+      flake = false;
+    };
+
+    yknotify = {
+      url = "github:noperator/yknotify";
+      flake = false;
+    };
+
     engram = {
-      url = "git+https://github.com/Gentleman-Programming/engram?ref=refs/tags/v3.9.0&shallow=1";
+      type = "git";
+      url = "https://github.com/Gentleman-Programming/engram";
+      ref = "refs/tags/v3.9.0";
+      shallow = true;
       flake = false;
     };
 
@@ -129,13 +142,14 @@
     inputs:
     let
       inherit (inputs.nixpkgs) lib;
+      isModule = path: lib.hasSuffix ".nix" path && !lib.hasSuffix ".pkg.nix" path;
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-parts.flakeModules.modules
         ./hosts
       ]
-      ++ lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive ./modules);
+      ++ lib.filter isModule (lib.filesystem.listFilesRecursive ./modules);
 
       systems = [
         "aarch64-darwin"
