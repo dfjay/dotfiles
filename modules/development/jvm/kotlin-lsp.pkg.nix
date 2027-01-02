@@ -19,17 +19,17 @@ stdenvNoCC.mkDerivation (
     sources = {
       aarch64-darwin = {
         url = "${dist}-aarch64.sit";
-        hash = "sha256-B104P7VAHefFfnFZnqFBuD4kLxz3MoBna/dCztUWnH4=";
+        hash = "sha256-EikjAIhtnHlrf6ha6/nSCtSIF3d/XiNsKH8KO7CSy54=";
       };
       x86_64-linux = {
         url = "${dist}.tar.gz";
-        hash = "sha256-l/exUPLl+pnvaDn5qmwdKmapq8zgSxptW6E3n57l668=";
+        hash = "sha256-4EB7WL2UYi2tbOuHUssUa5cP2qEu5uqNNNNqGx+f0I0=";
       };
     };
   in
   {
     pname = "kotlin-lsp";
-    version = "271.4960.0";
+    version = "271.6135.0";
 
     src = fetchurl sources.${system};
 

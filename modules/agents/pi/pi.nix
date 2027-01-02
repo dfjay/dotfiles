@@ -50,7 +50,7 @@
             cacheMisses = true;
           };
           packages = [
-            "npm:pi-fast@0.4.5"
+            "npm:pi-fast@0.5.1"
             "npm:pi-web-access@0.49.0"
           ];
         };
