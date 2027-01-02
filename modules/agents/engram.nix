@@ -11,8 +11,8 @@ let
       inherit (pkgs.stdenvNoCC) hostPlatform;
       inherit (hostPlatform.go) GOOS GOARCH;
       hashes = {
-        aarch64-darwin = "sha256-FaSPV1luezHUCcfg9Kc+RC7oju4Yu4sW6uJqXG3RXuA=";
-        x86_64-linux = "sha256-quo4PQyZ58E0cYx5Mmx0iJFnLROHtuQsHkKe0Aqj65g=";
+        aarch64-darwin = "sha256-fUJ4535V/10jdqJxEHJj6x0a/xPAnIgOggnfNdqkZuI=";
+        x86_64-linux = "sha256-xOJWw02m2XgRvV5yXu7GIM4MEeLgh28x33gvrzwwe+E=";
       };
     in
     pkgs.stdenvNoCC.mkDerivation (final: {

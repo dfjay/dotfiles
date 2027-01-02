@@ -112,7 +112,7 @@
     engram = {
       type = "git";
       url = "https://github.com/Gentleman-Programming/engram";
-      ref = "refs/tags/v3.9.0";
+      ref = "refs/tags/v3.11.0";
       shallow = true;
       flake = false;
     };
