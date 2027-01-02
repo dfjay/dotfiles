@@ -7,7 +7,7 @@
   lib,
 }:
 let
-  version = "25.12.6";
+  version = "25.12.7";
   target = "mediatek/filogic";
   profile = "glinet_gl-mt6000";
 
@@ -33,7 +33,7 @@ pkgs.stdenv.mkDerivation {
     url = "https://downloads.openwrt.org/releases/${version}/targets/${target}/openwrt-imagebuilder-${version}-${
       lib.replaceStrings [ "/" ] [ "-" ] target
     }.Linux-x86_64.tar.zst";
-    hash = "sha256-jODaHi+z0EVOvrHj31cF8hReCf/m8A1Qd8GDaXGdr4M=";
+    hash = "sha256-uFjYwNfZ3ODdNsRi3lyGY3KTSN87Hp+2T+ds5L2n1jI=";
   };
 
   nativeBuildInputs = with pkgs; [
